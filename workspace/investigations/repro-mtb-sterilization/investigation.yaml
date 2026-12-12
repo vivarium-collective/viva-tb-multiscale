@@ -1,0 +1,94 @@
+schema_version: 2
+name: repro-mtb-sterilization
+title: Reproducing Pienaar et al. 2016 — metabolite/gene perturbations to granuloma sterilization
+created: '2026-12-12'
+status: planning
+question: Can the key figures of Pienaar et al. (2016) GranSim-CBM — NHP/rabbit calibration (Fig 3), the
+  bimodal replicating/nonreplicating phenotype (Fig 4), sterilization deltas from removing growth-slowing
+  vs. lipid inclusions (Fig 6), and virtual-knockout attenuation (Figs 7-8) — be reproduced as a viva
+  composite reusing viva-cobra and viva-fipy over a lattice ABM?
+hypothesis: Coupling viva-cobra (static + dynamic constraint-based metabolism of the GSMN-TB genome-scale
+  model) and viva-fipy (O2/glucose/TAG reaction-diffusion) to a per-bacterium growth Step on a GranSim
+  lattice ABM reproduces the sterilization predictions and the gene-knockout -> attenuation mapping.
+lead: Pienaar et al. coupled the GranSim immune ABM to a genome-scale metabolic model of Mtb so that each
+  bacterium's growth adapts to its local oxygen and nutrient microenvironment. This investigation rebuilds
+  that GranSim-CBM coupling as a viva composite, reusing constraint-based metabolism and reaction-diffusion
+  from the catalog and supplying the lattice ABM as a new module.
+biological_story: Bacteria deep in a granuloma face falling oxygen and shifting nutrients; the metabolic
+  model lets each one slow its growth or switch to storing lipid, producing a bimodal mix of replicating
+  and nonreplicating cells. Whether a granuloma sterilizes depends more on that ability to stop growing
+  than on lipid storage, and virtual gene knockouts that block the escape routes raise the sterilization
+  rate — a map from metabolite and gene perturbations to lesion-scale outcome.
+description: 'Figure-reproduction investigation for `pienaar2016multiscale`. Goal: rebuild the original
+  model as a process-bigraph composite that **reuses existing viva- simulators** for each formalism, then
+  reproduce the paper''s central figures.
+
+
+  ## Reuse mapping
+
+
+  | Formalism (original) | Reuse | Note |
+
+  |---|---|---|
+
+  | Genome-scale constraint-based metabolism (GSMN-TB), static + dynamic/pseudo-steady FBA | `viva-cobra`
+  | COBRApy FBA; dynamic/O2-switched-objective path fits the dynamic CBM. viva-comets if spatial community
+  FBA wanted. |
+
+  | O2 / glucose / TAG reaction-diffusion fields | `viva-fipy` | Finite-volume reaction-diffusion; viva-reaction-transport
+  / viva-fenics as alternatives. |
+
+  | Per-bacterium biomass/lipid update (discrete-time difference eqns) | `custom Step` | Lightweight difference
+  equations, not stiff ODEs or RBM — author a small Step (optionally via viva-tellurium if an ODE form
+  is wanted). |
+
+
+  **New module needed:** GranSim **host-immunity lattice ABM** (macrophages, T cells, chemotaxis, emergent
+  granuloma; each Mtb a discrete agent with biomass+lipid). Same new `viva-gransim` module as the Marino
+  and Sershen investigations; nearest catalog paradigms viva-tumor-tcell / viva-idynomics2 are reference
+  only.
+
+
+  ## Figure-reproduction studies
+
+
+  - **`mtb-fig3-nhp-calibration`** — Fig 3 — CFU vs NHP + O2 vs rabbit (Fig 3B/3C)
+
+  - **`mtb-fig4-nonreplicating-phenotype`** — Fig 4 — bimodal replicating/nonreplicating (Fig 4B)
+
+  - **`mtb-fig6-sterilization-mechanisms`** — Fig 6 — sterilization deltas (Fig 6C)
+
+  - **`mtb-fig7-8-virtual-knockouts`** — Figs 7-8 — virtual KO attenuation + lipid-media threshold (Fig
+  7 + 8B/8C)
+
+
+  Status: **design stage** — paper registered as a Resource; no composite built or run yet. See `workspace/notes/reuse-and-new-modules.md`.
+  Build each study via /model-build.
+
+  '
+studies: []
+executive:
+  what_is_this: 'A figure-reproduction investigation: rebuild the model of pienaar2016multiscale as a
+    process-bigraph composite that reuses existing viva- simulators, then check it against the paper''s
+    central figures.'
+  verdict: Reproduction scaffolded; paper registered as a Resource; no composite built or run yet.
+  verdict_status: in-progress
+  decisions_needed:
+  - GranSim **host-immunity lattice ABM** (macrophages, T cells, chemotaxis, emergent granuloma; each
+    Mtb a discrete agent with biomass+lipid). Same new `viva-gransim` module as the Marino and Sershen
+    investigations; nearest catalog paradigms viva-tumor-tcell / viva-idynomics2 are reference only.
+scientific_argument:
+  main_claim: The GranSim-CBM sterilization predictions and gene-knockout attenuation map of Pienaar et
+    al. can be reproduced by a viva composite reusing viva-cobra + viva-fipy over a GranSim lattice ABM.
+  evidence_for: []
+  evidence_against: []
+  key_figures:
+  - pienaar2016multiscale Fig 3B/3C (CFU vs NHP, O2 vs rabbit)
+  - pienaar2016multiscale Fig 4B (bimodal nonreplicating phenotype)
+  - pienaar2016multiscale Fig 6C (sterilization deltas)
+  - pienaar2016multiscale Fig 7 + 8B/8C (virtual knockouts + 66% lipid-media threshold)
+  caveats:
+  - Scaffolded only — no composite built or run yet.
+  - Original uses MATLAB COBRA + CPLEX with 16^5 LP lookup tables; viva-cobra path must match the pseudo-steady
+    dynamic CBM.
+  - Lattice ABM (GranSim) is a new module.

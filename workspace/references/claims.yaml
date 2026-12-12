@@ -1,2 +1,5 @@
-# Maps named claims (e.g., "phase-2.dnaA-fires-at-threshold") to BibTeX keys.
-claims: {}
+claims:
+  reproduce-repro-cd4-tcell-platform: wertheim2021cd4
+  reproduce-repro-macrophage-polarization: marino2015macrophage
+  reproduce-repro-mtb-sterilization: pienaar2016multiscale
+  reproduce-repro-granuloma-hypoxia: sershen2016oxygen

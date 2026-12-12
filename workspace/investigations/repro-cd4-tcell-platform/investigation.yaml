@@ -1,0 +1,88 @@
+schema_version: 2
+name: repro-cd4-tcell-platform
+title: Reproducing Wertheim et al. 2021 — multi-approach CD4+ T-cell platform
+created: '2026-12-12'
+status: planning
+question: Can the key figures of Wertheim et al. (2021) — CD4+ T-cell differentiation vs. cytokine milieu
+  (Fig 3), IL2-regulated metabolic flux (Fig 5), and CD4+ population dynamics during influenza (Fig 6)
+  — be reproduced as a process-bigraph composite that reuses existing viva- simulators for each formalism?
+hypothesis: Wrapping the Boolean signaling/GRN layer in viva-maboss, the five phenotype-specific genome-scale
+  metabolic models in viva-cobra, and the compartmental cytokine ODEs in viva-tellurium, then composing
+  them around an agent-population orchestrator, reproduces the paper's differentiation, metabolic, and
+  influenza-dynamics figures within qualitative tolerance.
+lead: Wertheim et al. built a modular CD4+ T-cell platform that stitches four modeling formalisms across
+  three spatial scales. This investigation rebuilds that platform as a process-bigraph composite, reusing
+  a catalog simulator for each formalism and supplying only the agent-population orchestrator as new code,
+  then checks it against the paper's three central figures.
+biological_story: A naive CD4+ T cell reads its cytokine surroundings, flips an intracellular logical
+  switch toward a Th1/Th2/Th17/Treg fate, rewires its metabolism to divide, and secretes cytokines that
+  feed back on the population. Wertheim et al. captured that loop by coupling a Boolean signaling network,
+  phenotype-specific flux-balance metabolism, an agent-based T-cell population, and compartmental cytokine
+  transport. The emergent behaviors — switch-like differentiation and sustained oscillations under chronic
+  signal — arise only when all four scales run together.
+description: 'Figure-reproduction investigation for `wertheim2021cd4`. Goal: rebuild the original model
+  as a process-bigraph composite that **reuses existing viva- simulators** for each formalism, then reproduce
+  the paper''s central figures.
+
+
+  ## Reuse mapping
+
+
+  | Formalism (original) | Reuse | Note |
+
+  |---|---|---|
+
+  | Boolean / logical signaling + GRN (73 nodes, Cell Collective) | `viva-maboss` | Cell Collective model
+  exports to SBML-qual; direct ingest. |
+
+  | Genome-scale metabolism, 5 phenotype FBA models (Recon 2.2 / GIMME, COBRA) | `viva-cobra` | COBRApy-native;
+  GIMME context extraction + LP objective swap. |
+
+  | Compartmental cytokine ODEs (33 eqns, 3 compartments) | `viva-tellurium` | SBML/Antimony ODE systems;
+  RoadRunner integrator. |
+
+
+  **New module needed:** Well-mixed CD4+ T-cell **population ABM** — agents each carry an embedded Boolean+FBA
+  cell model; no catalog ABM fits a non-spatial population. Wrap a general ABM engine (Mesa) or author
+  a bespoke population-agent Step. The Monte-Carlo coupling that steps signaling->metabolism->agent-rates->cytokine-ODEs
+  is itself supplied by the composite orchestration.
+
+
+  ## Figure-reproduction studies
+
+
+  - **`cd4-fig3-differentiation`** — Fig 3 — differentiation vs cytokine media (Fig 3)
+
+  - **`cd4-fig5-il2-metabolism`** — Fig 5 — IL2-regulated metabolic flux (Fig 5)
+
+  - **`cd4-fig6-influenza-dynamics`** — Fig 6 — CD4+ population dynamics during influenza (Fig 6)
+
+
+  Status: **design stage** — paper registered as a Resource; no composite built or run yet. See `workspace/notes/reuse-and-new-modules.md`.
+  Build each study via /model-build.
+
+  '
+studies: []
+executive:
+  what_is_this: 'A figure-reproduction investigation: rebuild the model of wertheim2021cd4 as a process-bigraph
+    composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
+  verdict: Reproduction scaffolded; paper registered as a Resource; no composite built or run yet.
+  verdict_status: in-progress
+  decisions_needed:
+  - Well-mixed CD4+ T-cell **population ABM** — agents each carry an embedded Boolean+FBA cell model;
+    no catalog ABM fits a non-spatial population. Wrap a general ABM engine (Mesa) or author a bespoke
+    population-agent Step. The Monte-Carlo coupling that steps signaling->metabolism->agent-rates->cytokine-ODEs
+    is itself supplied by the composite orchestration.
+scientific_argument:
+  main_claim: The Wertheim CD4+ platform can be reconstituted as a viva composite reusing viva-maboss
+    + viva-cobra + viva-tellurium, reproducing Figs 3, 5, and 6.
+  evidence_for: []
+  evidence_against: []
+  key_figures:
+  - wertheim2021cd4 Fig 3 (differentiation vs cytokines)
+  - wertheim2021cd4 Fig 5 (IL2 metabolic flux)
+  - wertheim2021cd4 Fig 6 (influenza population dynamics)
+  caveats:
+  - Scaffolded only — no composite built or run yet.
+  - The population ABM has no catalog equivalent (new module).
+  - Fig 6 panels c-f and Fig 7 are predictions in the original, not data-validated.
