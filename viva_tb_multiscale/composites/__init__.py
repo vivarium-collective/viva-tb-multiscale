@@ -5,5 +5,6 @@ generators are discoverable via
 `pbg_superpowers.composite_generator.discover_generators()`.
 """
 from . import nfkb_signaling  # noqa: F401  (fires generator decorator)
+from . import multiscale_granuloma  # noqa: F401  (fires generator decorator)
 
-__all__ = ["nfkb_signaling"]
+__all__ = ["nfkb_signaling", "multiscale_granuloma"]

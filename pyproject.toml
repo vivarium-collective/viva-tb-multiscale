@@ -23,6 +23,7 @@ dependencies = [
     # Reused catalog simulator: Tellurium/libRoadRunner SBML wrapper. Drives the
     # Lipniacki 2004 NF-kB model in the nfkb_signaling composite (Marino 2015 Fig 7).
     "viva-tellurium",
+    "viva-gransim",
 ]
 
 [project.optional-dependencies]
