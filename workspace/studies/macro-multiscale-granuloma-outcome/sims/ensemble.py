@@ -19,7 +19,7 @@ from process_bigraph import Composite, gather_emitter_results
 from viva_tb_multiscale.core import build_core
 from viva_tb_multiscale.composites.multiscale_granuloma import multiscale_granuloma
 
-N_SEEDS = 10
+N_SEEDS = 24
 RUN_UNITS = 21600.0
 
 
