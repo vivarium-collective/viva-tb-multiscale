@@ -62,7 +62,8 @@ description: 'Figure-reproduction investigation for `sershen2016oxygen`. Goal: r
   Build each study via /model-build.
 
   '
-studies: []
+studies:
+- hypoxia-oxygen-control
 executive:
   what_is_this: 'A figure-reproduction investigation: rebuild the model of sershen2016oxygen as a process-bigraph
     composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
