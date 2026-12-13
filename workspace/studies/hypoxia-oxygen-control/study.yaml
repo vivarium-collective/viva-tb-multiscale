@@ -6,13 +6,8 @@ execution_status: completed
 phase: Decide
 investigation: repro-granuloma-hypoxia
 title: Hypoxia and granuloma bacterial control (Sershen 2016, oxygen-dependent M1 killing)
-question: Does tissue hypoxia impair granuloma control of Mtb in the granuloma_abm ABM — i.e. does lowering
-  oxygen, which scales down M1 macrophage bactericidal capacity (kill_p = kill_prob_m1*(0.4 + 0.6*oxygen)),
-  raise the peak bacterial load, reproducing the first-order oxygen-dependence of Sershen et al. 2016?
-objective: Contrast a normoxic arm (oxygen=1.0) against a hypoxic arm (oxygen=0.2) over a 24-seed ensemble
-  of the granuloma_abm composite, reading peak bacterial load, and trace a dose-response phase curve over
-  oxygen in {1.0, 0.8, 0.6, 0.4, 0.2}. Gate the claim on a one-sided Mann-Whitney U over the ensemble,
-  never a single seed.
+question: Does tissue hypoxia impair granuloma control of Mtb in the granuloma_abm ABM — i.e. does lowering oxygen, which scales down M1 macrophage bactericidal capacity (kill_p = kill_prob_m1*(0.4 + 0.6*oxygen)), raise the peak bacterial load, reproducing the first-order oxygen-dependence of Sershen et al. 2016?
+objective: Contrast a normoxic arm (oxygen=1.0) against a hypoxic arm (oxygen=0.2) over a 24-seed ensemble of the granuloma_abm composite, reading peak bacterial load, and trace a dose-response phase curve over oxygen in {1.0, 0.8, 0.6, 0.4, 0.2}. Gate the claim on a one-sided Mann-Whitney U over the ensemble, never a single seed.
 baseline:
 - name: normoxic
   composite: viva_gransim.composites.granuloma.granuloma_abm
@@ -24,9 +19,7 @@ baseline:
     interval: 60.0
 variants:
 - name: hypoxic
-  description: 'Tissue oxygen dropped to 0.2 (near-anoxic). Through kill_p = kill_prob_m1*(0.4 + 0.6*oxygen),
-    M1 per-tick kill probability falls from 0.90 (normoxic) to ~0.47 (hypoxic); this is the stressor arm
-    that should, per Sershen 2016, raise bacterial load.'
+  description: 'Tissue oxygen dropped to 0.2 (near-anoxic). Through kill_p = kill_prob_m1*(0.4 + 0.6*oxygen), M1 per-tick kill probability falls from 0.90 (normoxic) to ~0.47 (hypoxic); this is the stressor arm that should, per Sershen 2016, raise bacterial load.'
   params:
     oxygen: 0.2
 readouts:
@@ -37,8 +30,7 @@ readouts:
 - name: m1_fraction
   store_path: m1_fraction
   units: dimensionless 0..1
-  description: M1 / (M1+M2) among polarized macrophages. Set by nfkb_activation, NOT by oxygen — included
-    to confirm that oxygen acts on killing capacity, not on polarization.
+  description: M1 / (M1+M2) among polarized macrophages. Set by nfkb_activation, NOT by oxygen — included to confirm that oxygen acts on killing capacity, not on polarization.
 conditions:
   baseline:
     composite: viva_gransim.composites.granuloma.granuloma_abm
@@ -53,58 +45,37 @@ conditions:
     diff_from_baseline: oxygen=0.2 (near-anoxic → M1 kill probability 0.90→~0.47)
   model_settings: []
 units_and_time:
-  tick: granuloma readout every interval=60 model-time units; a 3600-unit run = 60 ticks. Uncalibrated
-    to physical time.
+  tick: granuloma readout every interval=60 model-time units; a 3600-unit run = 60 ticks. Uncalibrated to physical time.
   quantities:
     bacterial_load: Mtb model units (dimensionless)
     m1_fraction: dimensionless 0..1
 findings:
 - id: hypoxia-weak-directional-not-significant
-  summary: Lowering oxygen shifts median peak bacterial load in the expected direction (hypoxia impairs
-    control) but the effect does not reach significance across 24 seeds.
+  summary: Lowering oxygen shifts median peak bacterial load in the expected direction (hypoxia impairs control) but the effect does not reach significance across 24 seeds.
   tier: interpretation
   mechanism_origin: engineered
   evidence:
-    observed: 'Over 24 seeds/arm, median peak bacterial load is 645 under normoxia (oxygen=1.0) vs 960
-      under hypoxia (oxygen=0.2) — a 1.49x shift in the direction Sershen 2016 predicts (hypoxia impairs
-      control). But the one-sided Mann-Whitney U for hypoxic > normoxic peak load gives p=0.62, far from
-      significance: the peak-load distribution is heavy-tailed and dominated by stochastic early extracellular
-      escape that is largely oxygen-independent (normoxic max 24209, hypoxic max 29912; 11/24 vs 12/24
-      seeds exceed 1000; because of these tails the arm MEAN is actually higher under normoxia, 4791 vs
-      2970). Contained seeds (<100) trend weakly with oxygen, 9/24 normoxic vs 7/24 hypoxic.'
+    observed: 'Over 24 seeds/arm, median peak bacterial load is 645 under normoxia (oxygen=1.0) vs 960 under hypoxia (oxygen=0.2) — a 1.49x shift in the direction Sershen 2016 predicts (hypoxia impairs control). But the one-sided Mann-Whitney U for hypoxic > normoxic peak load gives p=0.62, far from significance: the peak-load distribution is heavy-tailed and dominated by stochastic early extracellular escape that is largely oxygen-independent (normoxic max 24209, hypoxic max 29912; 11/24 vs 12/24 seeds exceed 1000; because of these tails the arm MEAN is actually higher under normoxia, 4791 vs 2970). Contained seeds (<100) trend weakly with oxygen, 9/24 normoxic vs 7/24 hypoxic.'
   expected:
     cites:
     - sershen2016oxygen
-  statement: 'In this clean-room GranSim reproduction the oxygen→M1-killing mechanism is present and the
-    median peak bacterial load moves in the direction Sershen et al. 2016 report — 645 (normoxic) vs 960
-    (hypoxic), a 1.49x rise — but across 24 seeds that shift does not clear significance (one-sided Mann-Whitney
-    U p=0.62). The peak-load readout is swamped by a heavy tail of stochastic early extracellular escape
-    that does not depend on oxygen, so the first-order hypoxia effect on bactericidal capacity does not
-    translate into a detectable population-level change in peak load at this parameter point.'
+  statement: 'Dropping tissue oxygen from 1.0 to 0.2 blunts M1 bactericidal capacity (kill_p = kill_prob_m1*(0.4 + 0.6*oxygen), 0.90 normoxic → ~0.47 hypoxic) and shifts median peak bacterial load upward in the direction Sershen et al. 2016 report — 645 under normoxia (oxygen=1.0) vs 960 under hypoxia (oxygen=0.2), a 1.49x rise — but across 24 seeds per arm that shift does not clear significance (one-sided Mann-Whitney U p=0.62), and the M1 fraction stays flat at ~0.58 because it is set by nfkb_activation, not oxygen. The headline reading is a qualified, low-confidence reproduction: the first-order hypoxia-impairs-control effect is mechanistically in place but is swamped in the peak-load readout by a heavy, largely oxygen-independent tail of stochastic early extracellular escape.'
   kind: biological
   status: partial
+  explanation: As an executive claim this study is an honest qualified negative, not a clean confirmation. The engineered oxygen→killing coupling is implemented exactly as specified and nudges the outcome the right way — median peak load is 1.49x higher under hypoxia (645→960) — yet at this single parameter point the signal is small against seed-to-seed variance. A handful of early-escape seeds with loads in the tens of thousands (normoxic max 24209, hypoxic max 29912; 11/24 vs 12/24 seeds exceed 1000) dominate the distribution and even invert the arm means, which run higher under normoxia (4791 vs 2970). With one-sided Mann-Whitney U p=0.62 at n=24 and a non-monotonic oxygen dose-response of median peak load ({645, 113, 531, 99, 960} for oxygen {1.0, 0.8, 0.6, 0.4, 0.2}), the directional shift cannot be distinguished from noise. So the first-order oxygen-dependence of killing is directionally consistent with Sershen 2016 but not demonstrated as a population-level effect here; a less tail-dominated readout (contained-fraction, late-time load) or a much larger ensemble would be needed to test it properly. Every number is the run's own (ensemble.json, 24 seeds per arm); no literature value or mechanism beyond the engineered oxygen knob is introduced.
 - id: dose-response-noisy-nonmonotonic
-  summary: The oxygen dose-response of median peak load is non-monotonic, confirming the oxygen effect
-    is small relative to stochastic variance in this readout.
+  summary: The oxygen dose-response of median peak load is non-monotonic, confirming the oxygen effect is small relative to stochastic variance in this readout.
   kind: methodological
   tier: interpretation
   mechanism_origin: engineered
   evidence:
-    observed: 'Median peak load across oxygen {1.0, 0.8, 0.6, 0.4, 0.2} is {645, 113, 531, 99, 960} —
-      non-monotonic, with the lowest-oxygen level highest (960) but intermediate levels scattered. Median
-      m1_fraction is essentially flat across the same levels {0.576, 0.563, 0.586, 0.577, 0.585}, confirming
-      oxygen scales M1 killing capacity, not macrophage polarization. Only the near-anoxic level (0.2)
-      shows the fewest contained seeds (7/24) and the most escapes (12/24), a faint monotone edge at the
-      extreme.'
+    observed: 'Median peak load across oxygen {1.0, 0.8, 0.6, 0.4, 0.2} is {645, 113, 531, 99, 960} — non-monotonic, with the lowest-oxygen level highest (960) but intermediate levels scattered. Median m1_fraction is essentially flat across the same levels {0.576, 0.563, 0.586, 0.577, 0.585}, confirming oxygen scales M1 killing capacity, not macrophage polarization. Only the near-anoxic level (0.2) shows the fewest contained seeds (7/24) and the most escapes (12/24), a faint monotone edge at the extreme.'
   expected:
     cites:
     - sershen2016oxygen
-  statement: 'The dose-response of median peak bacterial load over oxygen is non-monotonic ({645, 113,
-    531, 99, 960} for oxygen {1.0, 0.8, 0.6, 0.4, 0.2}), which — together with the flat m1_fraction across
-    levels — shows that the oxygen knob scales M1 bactericidal capacity but its effect on peak load is
-    small relative to the stochastic early-escape variance that dominates the readout. Only at the near-anoxic
-    extreme (oxygen=0.2) does control visibly degrade (7/24 contained, 12/24 escaped).'
+  statement: 'The dose-response of median peak bacterial load over oxygen is non-monotonic ({645, 113, 531, 99, 960} for oxygen {1.0, 0.8, 0.6, 0.4, 0.2}), which — together with the flat m1_fraction across levels — shows that the oxygen knob scales M1 bactericidal capacity but its effect on peak load is small relative to the stochastic early-escape variance that dominates the readout. Only at the near-anoxic extreme (oxygen=0.2) does control visibly degrade (7/24 contained, 12/24 escaped).'
   status: informational
+  explanation: "The non-monotonic dose-response is the signature of a readout dominated by stochastic early escape rather than by the oxygen knob. Median peak load over oxygen {1.0, 0.8, 0.6, 0.4, 0.2} runs {645, 113, 531, 99, 960}, so lowering oxygen does not smoothly raise bacterial load — the intermediate levels scatter and only the near-anoxic extreme (0.2) sits highest, at 960. Across the same levels the median M1 fraction barely moves ({0.576, 0.563, 0.586, 0.577, 0.585}, roughly 0.58), which places the oxygen effect where the mechanism puts it — scaling M1 bactericidal capacity — and rules out a confound through macrophage polarization, which is set by nfkb_activation rather than oxygen. The practical meaning is that the engineered oxygen→killing coupling is real but weak at these parameters: its directional imprint (normoxic median ~645 vs hypoxic ~960, a 1.49x shift) is swamped by seed-to-seed variance, consistent with the non-significant one-sided Mann-Whitney result (p=0.62). Only at oxygen=0.2 does a faint monotone edge survive the noise — the fewest contained seeds (7/24) and the most escapes (12/24). So this finding should be read as a methodological caveat on the main hypoxia contrast, not as independent evidence of a dose-response; a cleaner, less tail-dominated readout (contained-fraction or late-time load) or a much larger ensemble would be needed to resolve a true monotone oxygen response. Every number here is the run's own (ensemble sweep, 24 seeds per level); no literature value or mechanism beyond the oxygen knob is introduced."
 robustness:
   n_seeds: 24
   seeds:
@@ -134,49 +105,27 @@ robustness:
   - 24
   ensemble_statistic: Mann-Whitney U (one-sided, hypoxic > normoxic peak load)
   artifact: ensemble.json
-  note: Gated on the 24-seed ensemble and the dose-response curve, not a flagship seed. ensemble.json holds
-    all per-seed peak-load and m1_fraction arrays for both arms and every dose level.
+  note: Gated on the 24-seed ensemble and the dose-response curve, not a flagship seed. ensemble.json holds all per-seed peak-load and m1_fraction arrays for both arms and every dose level.
 controls:
-  positive: normoxic baseline (oxygen=1.0) — full M1 bactericidal capacity (kill_p≈0.90); the healthy/control
-    arm expected to contain best.
-  negative: hypoxic variant (oxygen=0.2) — M1 killing blunted (kill_p≈0.47); the stressor arm expected
-    to lose control if hypoxia impairs it.
+  positive: normoxic baseline (oxygen=1.0) — full M1 bactericidal capacity (kill_p≈0.90); the healthy/control arm expected to contain best.
+  negative: hypoxic variant (oxygen=0.2) — M1 killing blunted (kill_p≈0.47); the stressor arm expected to lose control if hypoxia impairs it.
 alternative_hypotheses:
-- hypothesis: The weak 1.49x median shift is a real oxygen effect that would clear significance with more
-    seeds.
-  excluded_by: Not excluded, but made unlikely as a clean effect by the non-monotonic dose-response ({645,
-    113, 531, 99, 960}) and p=0.62 at n=24 — the readout variance from oxygen-independent early escape
-    dominates; a much larger ensemble or a less tail-sensitive readout (e.g. contained-fraction, late-time
-    load) would be needed to resolve a true first-order effect.
+- hypothesis: The weak 1.49x median shift is a real oxygen effect that would clear significance with more seeds.
+  excluded_by: Not excluded, but made unlikely as a clean effect by the non-monotonic dose-response ({645, 113, 531, 99, 960}) and p=0.62 at n=24 — the readout variance from oxygen-independent early escape dominates; a much larger ensemble or a less tail-sensitive readout (e.g. contained-fraction, late-time load) would be needed to resolve a true first-order effect.
 - hypothesis: The m1_fraction readout should have separated the arms.
-  excluded_by: It should not, and it does not — oxygen enters only through the M1 kill probability, not
-    through nfkb_activation-driven polarization; m1_fraction stays ~0.58 across all oxygen levels, confirming
-    the mechanism acts where expected.
-falsifiability: If peak bacterial load were strictly monotone in oxygen with a significant hypoxic>normoxic
-  separation, the first-order Sershen claim would reproduce cleanly here. It does not — the effect is a
-  non-significant directional trend — so the claim is only weakly supported at this parameter point.
+  excluded_by: It should not, and it does not — oxygen enters only through the M1 kill probability, not through nfkb_activation-driven polarization; m1_fraction stays ~0.58 across all oxygen levels, confirming the mechanism acts where expected.
+falsifiability: If peak bacterial load were strictly monotone in oxygen with a significant hypoxic>normoxic separation, the first-order Sershen claim would reproduce cleanly here. It does not — the effect is a non-significant directional trend — so the claim is only weakly supported at this parameter point.
 limitations:
 - This is a clean-room GranSim reproduction (viva-gransim), not Sershen et al.'s upstream ABM-PHYS engine.
-- Oxygen is a single global, dimensionless knob that scales M1 bactericidal capacity (kill_p = kill_prob_m1*(0.4
-    + 0.6*oxygen)); it is NOT Sershen's spatial steady-state O2-consumption/diffusion PDE, caseum/necrosis
-    dynamics, or the Wayne nonreplicating-persistence metabolic switch — so this study probes only the
-    first-order oxygen-dependence of killing capacity, not the full spatial hypoxia model.
+- Oxygen is a single global, dimensionless knob that scales M1 bactericidal capacity (kill_p = kill_prob_m1*(0.4 + 0.6*oxygen)); it is NOT Sershen's spatial steady-state O2-consumption/diffusion PDE, caseum/necrosis dynamics, or the Wayne nonreplicating-persistence metabolic switch — so this study probes only the first-order oxygen-dependence of killing capacity, not the full spatial hypoxia model.
 - Bacterial units are dimensionless and model time is uncalibrated.
-- The peak-load readout is heavy-tailed and dominated by stochastic early extracellular escape, which
-    swamps the oxygen effect.
+- The peak-load readout is heavy-tailed and dominated by stochastic early extracellular escape, which swamps the oxygen effect.
 - A single grid size (30), single nfkb_activation (0.5), and single parameter point are shown.
-- The honest result is a qualified negative — direction consistent (median 1.49x), effect not significant
-    (one-sided MWU p=0.62, n=24).
+- The honest result is a qualified negative — direction consistent (median 1.49x), effect not significant (one-sided MWU p=0.62, n=24).
 report:
   verdict: qualified
   confidence: low
   evidence_quality: literature-matched
-  caveat: Median peak load moves in the predicted direction (645→960, 1.49x) but one-sided MWU p=0.62 (n=24)
-    and the dose-response is non-monotonic — the first-order oxygen effect is present mechanistically but
-    not resolvable in peak load against heavy-tailed stochastic escape.
-  main_insight: In this GranSim reproduction, dropping tissue oxygen blunts M1 killing (kill_p 0.90→0.47)
-    and nudges median peak bacterial load upward (1.49x) in the direction Sershen 2016 predicts, but the
-    effect is not significant (MWU p=0.62, n=24) and the dose-response is non-monotonic because peak load
-    is dominated by oxygen-independent stochastic early escape — an honest qualified negative for the first-order
-    hypoxia-impairs-control claim at this parameter point.
+  caveat: Median peak load moves in the predicted direction (645→960, 1.49x) but one-sided MWU p=0.62 (n=24) and the dose-response is non-monotonic — the first-order oxygen effect is present mechanistically but not resolvable in peak load against heavy-tailed stochastic escape.
+  main_insight: In this GranSim reproduction, dropping tissue oxygen blunts M1 killing (kill_p 0.90→0.47) and nudges median peak bacterial load upward (1.49x) in the direction Sershen 2016 predicts, but the effect is not significant (MWU p=0.62, n=24) and the dose-response is non-monotonic because peak load is dominated by oxygen-independent stochastic early escape — an honest qualified negative for the first-order hypoxia-impairs-control claim at this parameter point.
 verdict: qualified
