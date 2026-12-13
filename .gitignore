@@ -40,3 +40,6 @@ workspace/reports/assets/*
 .superpowers/brainstorm/
 # Scratch TODO list agents keep per-workspace; not tracked content.
 todo.md
+
+# Journal-paper PDFs are not redistributed (copyright); see workspace/references/papers.bib
+workspace/references/papers/*.pdf

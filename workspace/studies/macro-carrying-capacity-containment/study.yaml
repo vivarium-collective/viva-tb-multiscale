@@ -1,0 +1,204 @@
+schema_version: 4
+name: macro-carrying-capacity-containment
+created: '2026-12-13'
+status: complete
+execution_status: completed
+phase: Decide
+investigation: repro-macrophage-polarization
+title: Does GranSim's carrying capacity resolve the borderline containment link?
+question: 'The capstone found the distal NF-κB-signal→containment link only a borderline trend (p≈0.06),
+  limited by a heavy tail of stochastic early extracellular escape. Reading the GranSim literature identified
+  the mechanism our reproduction omitted: a per-compartment Mtb carrying capacity with logistic growth
+  (Sershen 2016 Table 2 K≈220, Eq 5; Segovia-Juárez 2004). Does adding it bound the escape tail, and does
+  removing that artifact push signal→containment to significance?'
+objective: Run the capstone TNF on-vs-off contrast at carrying_capacity ∈ {0 (off, reproduces the capstone),
+  220 (the GranSim value)}, 40 seeds/arm, and measure (1) the escape tail (maxima, escapes) and (2) the
+  signal→containment rank test at each cap level. The carrying capacity is a PROVIDED mechanism (published
+  GranSim rule), so adding it respects provided-mechanisms-only.
+baseline:
+- name: multiscale_no_cap
+  composite: viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma
+  params:
+    carrying_capacity: 0.0
+variants:
+- name: carrying-capacity-220
+  description: GranSim per-compartment carrying capacity K=220 (logistic growth + excess dispersal), applied
+    to both TNF arms.
+  params:
+    carrying_capacity: 220.0
+readouts:
+- name: bacterial_load
+  store_path: bacterial_load
+  units: Mtb (model units)
+  description: Peak total Mtb — the containment outcome.
+- name: m1_fraction
+  store_path: m1_fraction
+  units: dimensionless 0..1
+  description: M1/(M1+M2) among polarized macrophages.
+conditions:
+  baseline:
+    composite: viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma
+    params:
+      carrying_capacity: 0.0
+  variants:
+  - name: carrying-capacity-220
+    diff_from_baseline: carrying_capacity=220 (GranSim per-compartment cap, logistic growth + dispersal)
+  model_settings: []
+units_and_time:
+  tick: shared model-time units; 21600-unit run as in the capstone. carrying_capacity K is max extracellular
+    Mtb per 20µm compartment (GranSim). Uncalibrated to physical time.
+  quantities:
+    bacterial_load: Mtb model units
+    m1_fraction: dimensionless
+    carrying_capacity: Mtb per compartment (dimensionless model units)
+pipeline_gate:
+  prerequisites:
+  - study: macro-multiscale-granuloma-outcome
+    condition: tests-passed
+    relation: builds-on
+  - study: macro-clearance-containment
+    condition: tests-passed
+    relation: builds-on
+  gate_evaluator:
+    result: not_started
+    blocked_by: []
+    evaluated_by: code
+    diverges_from_authored: false
+claim: 'GranSim''s per-compartment carrying capacity is the real mechanism behind the stochastic-escape
+  tail — adding it (K=220) bounds the runaway loads by >10× (maxima 32850/53588 → 3084/3962) while preserving
+  the polarization signal''s lever (TNF-off still 5.0× worse than on; M1 robust, p≈7e-15). But removing
+  that artifact does NOT rescue the distal link: matched at n=40 both arms are non-significant (no-cap
+  p=0.090, cap p=0.109). The capstone''s borderline signal→containment is therefore INTRINSIC — a property
+  of the NF-κB-gated polarization→outcome mapping, not the escape artifact.'
+findings:
+- id: carrying-capacity-bounds-the-escape-tail
+  summary: The GranSim per-compartment carrying capacity bounds the runaway escape tail by >10×, confirming
+    the diagnosed missing mechanism.
+  tier: observation
+  mechanism_origin: engineered
+  status: confirms
+  evidence:
+    observed: With carrying_capacity=220 the escape maxima drop from 32850/53588 (no cap) to 3084/3962
+      (TNF on/off), and seeds exceeding 1000 fall from 14/19 to 10/9. This is the documented GranSim mechanism
+      (Sershen 2016 Table 2 K≈220, Eq 5 logistic growth + dispersal of excess to neighbors) that the reproduction
+      had omitted — pure exponential extracellular growth produced the physically-impossible tens-of-thousands
+      loads.
+  expected:
+    cites:
+    - sershen2016oxygen
+- id: cap-preserves-the-polarization-signal
+  summary: Unlike the ad-hoc clearance term, the carrying capacity preserves the polarization→outcome
+    lever.
+  tier: observation
+  mechanism_origin: engineered
+  status: confirms
+  evidence:
+    observed: Under the cap the TNF-off arm is still 5.0× worse than TNF-on (median load 253 vs 50) and
+      M1 polarization stays robust (0.847 vs 0.577, p≈7e-15). The cap bounds the CEILING per compartment
+      while M1 killing still decides containment — it does NOT collapse the contrast to ~1× the way the
+      global ext_clearance term did in macro-clearance-containment.
+  expected:
+    cites:
+    - marino2015macrophage
+- id: borderline-link-is-intrinsic-not-an-artifact
+  summary: Removing the escape artifact does not rescue significance — the distal signal→containment link
+    is intrinsically borderline.
+  tier: interpretation
+  mechanism_origin: emergent
+  status: partial
+  evidence:
+    observed: 'Matched at n=40, the signal→containment rank test is non-significant both without the cap
+      (one-sided MWU p=0.090) and with it (p=0.109); a preliminary n=24 cap run gave p=0.055, but n=40
+      settled at 0.109, so the n=24 value was a favorable fluctuation. Both arms contain a similar NUMBER
+      of seeds (cap: 23/16 contained <100), so the distributions genuinely overlap at the seed level even
+      once loads are bounded. The borderline-ness is therefore a real property of the NF-κB-gated polarization→outcome
+      mapping — well-polarized lesions still sometimes fail and M2-skewed lesions still sometimes contain
+      — not an artifact of the missing carrying capacity. The proximal mechanism (NF-κB→M1) remains airtight
+      throughout (p≈7e-15).'
+  expected:
+    cites:
+    - marino2015macrophage
+robustness:
+  n_seeds: 40
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  - 25
+  - 26
+  - 27
+  - 28
+  - 29
+  - 30
+  - 31
+  - 32
+  - 33
+  - 34
+  - 35
+  - 36
+  - 37
+  - 38
+  - 39
+  - 40
+  ensemble_statistic: Mann-Whitney U
+  artifact: ensemble.json
+  caps:
+  - 0.0
+  - 220.0
+  power_note: n=24 cap run gave p=0.055 but n=40 settled at 0.109 — the effect is robustly borderline,
+    not an under-powered true positive; added power moved it the wrong way for significance.
+  note: Matched n=40 across both cap levels; the K=0 arm reproduces the capstone (borderline, large tail).
+controls:
+  negative: TNF-off arm at each cap level — NF-κB at rest; the signal-free comparator.
+  positive: TNF-on arm — NF-κB active.
+  internal: carrying_capacity=0 reproduces the capstone (borderline p, heavy tail), anchoring the comparison.
+alternative_hypotheses:
+- hypothesis: The capstone’s borderline p was an artifact of the stochastic escape tail.
+  excluded_by: The carrying capacity removes the tail (maxima >10× lower) yet the rank test is unchanged
+    (p 0.090→0.109 at matched n=40) — so the tail was not the cause of the borderline significance.
+- hypothesis: The link is a true positive that simply needs more statistical power.
+  excluded_by: Going from n=24 (p=0.055) to n=40 (p=0.109) moved the p the WRONG way; the effect is robustly
+    borderline, not an under-powered true positive.
+falsifiability: If adding the carrying capacity had pushed the signal→containment contrast below p=0.05,
+  the stochastic escape tail would have been the cause. It did not — the link stays non-significant with
+  the artifact removed.
+limitations:
+- The likely real cause — the strength of the NF-κB-gated polarization→killing coupling — is a modeling
+  choice, not a published mechanism, so it was not altered here (provided-mechanisms-only).
+- The other GranSim divergence, fixed-count killing (resting ≤2, M1 ≤10 bacteria) vs our fractional killing,
+  was not tested and could tighten the coupling.
+- Caseation (a compartment turning caseous after ≥6 bursts) is not modeled; it concentrates persistent
+  extracellular Mtb in GranSim.
+- GranSim here is a clean-room reproduction (viva-gransim), not the upstream engine; units are uncalibrated;
+  a single grid size (30) and parameter point are shown.
+report:
+  verdict: qualified
+  confidence: medium
+  evidence_quality: literature-matched
+  caveat: The carrying capacity is the correct missing mechanism (tail bounded >10×, signal preserved),
+    but it does not rescue the distal link’s significance — the borderline-ness is intrinsic.
+  main_insight: Reading the GranSim literature correctly diagnosed and fixed the stochastic-escape artifact
+    (per-compartment carrying capacity), but removing it revealed the distal signal→containment link is
+    intrinsically borderline — the cause is the polarization→outcome coupling, not stochastic escape.
+verdict: qualified

@@ -182,7 +182,11 @@ findings:
     — but across 24 seeds that shift lands at one-sided MWU p=0.059, just shy of significance, because
     a heavy tail of early stochastic escape (seeds reaching ~24–32k in both arms) inflates the rank test.
     The proximal half of Fig 7 (TNF-gated M1 polarization: 0.848±0.027 vs 0.583±0.044, p<1e-6) reproduces
-    robustly; the distal signal→containment link is a strong but borderline trend here.'
+    robustly; the distal signal→containment link is a strong but borderline trend here. The follow-up
+    macro-carrying-capacity-containment adds the GranSim per-compartment carrying capacity (Sershen 2016
+    K=220) that this reproduction had omitted — the real source of the escape tail — and shows it bounds
+    the tail by >10× yet leaves the link non-significant (matched n=40: p=0.090 no cap, 0.109 with cap),
+    so the borderline-ness is intrinsic to the polarization→outcome coupling, not the escape artifact.'
   status: partial
 robustness:
   n_seeds: 24
