@@ -1,0 +1,145 @@
+schema_version: 4
+name: macro-nfkb-signal-interval
+created: '2026-12-12'
+status: complete
+execution_status: completed
+phase: Decide
+baseline:
+- name: nfkb_signaling
+  composite: viva_tb_multiscale.composites.nfkb_signaling.nfkb_signaling
+  params: {}
+variants:
+- name: tnf-off
+  description: 'TNF stimulus removed (TNF_R=0) — negative control: NF-κB should stay at baseline.'
+  params:
+    tnf: 0.0
+investigation: repro-macrophage-polarization
+title: NF-κB signal activation interval vs TNF (Marino Fig 7, signaling scale)
+question: Does the reused Lipniacki 2004 NF-κB model (via viva-tellurium) reproduce TNF-driven nuclear
+  NF-κB activation — the signaling-scale substrate of Marino 2015 Fig 7, where the NF-κB signal activation
+  interval predicts granuloma outcome?
+objective: Run the reuse-only nfkb_signaling composite with TNF on vs off and show that nuclear NF-κB
+  activates (rises and oscillates) only under TNF, establishing the signaling building block before the
+  granuloma-scale lattice ABM is added.
+readouts:
+- name: nfkb_nuc
+  store_path: species_store.NFKB_nuc
+  units: model concentration units
+  description: Nuclear free NF-κB (the activation readout; the live output store).
+- name: sim_time
+  store_path: time_store
+  units: seconds
+  description: Lipniacki model time.
+conditions:
+  baseline:
+    composite: viva_tb_multiscale.composites.nfkb_signaling.nfkb_signaling
+    params: {}
+  variants:
+  - name: tnf-off
+    diff_from_baseline: tnf=0.0 (TNF stimulus removed)
+  model_settings: []
+units_and_time:
+  tick: 1 emit interval = 180 s of Lipniacki (2004) model time
+  quantities:
+    NFKB_nuc: model concentration units (uncalibrated)
+    time: seconds
+runs:
+- name: viva_tb_multiscale.composites.nfkb_signaling.nfkb_signaling__1797120070__821024
+  status: completed
+  timestamp: 1797120073.034163
+  emitter:
+    kind: xarray
+    store: /Users/eranagmon/code/viva-tb-multiscale/workspace/studies/macro-nfkb-signal-interval/runs.viva_tb_multiscale.composites.nfkb_signaling.nfkb_signaling__1797120070__821024.zarr
+  env_id: 0ad6207bd222303c
+  variant: nfkb_signaling
+  generations: 1
+  sim_minutes: 360
+  n_readouts: 2
+  params: '{}'
+  computed_outcomes:
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-13T00:01:13.335890+00:00'
+      inputs_hash: 31559cfbf6fa85cd
+      store: resolved
+  provenance:
+    params:
+      n_steps:
+        value: 21600
+        source: resolved
+    params_captured_at: '2026-12-12'
+    params_source: dashboard-runner
+- name: viva_tb_multiscale.composites.nfkb_signaling.nfkb_signaling__1797120073__25fabb
+  status: completed
+  timestamp: 1797120075.7333162
+  emitter:
+    kind: xarray
+    store: /Users/eranagmon/code/viva-tb-multiscale/workspace/studies/macro-nfkb-signal-interval/runs.viva_tb_multiscale.composites.nfkb_signaling.nfkb_signaling__1797120073__25fabb.zarr
+  env_id: 0ad6207bd222303c
+  variant: tnf-off
+  generations: 1
+  sim_minutes: 360
+  n_readouts: 2
+  params: '{"tnf": 0.0}'
+  computed_outcomes:
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-13T00:01:16.196292+00:00'
+      inputs_hash: 5e885ac60e69377e
+      store: resolved
+  provenance:
+    params:
+      tnf:
+        value: 0.0
+        source: override
+    params_captured_at: '2026-12-12'
+    params_source: dashboard-runner
+simulation_set:
+- name: macro-nfkb-signal-interval-baseline
+  kind: single
+  base_model: viva_tb_multiscale.composites.nfkb_signaling.nfkb_signaling
+  is_baseline: true
+  status: ran
+  metrics: &id001
+  - nfkb_nuc
+  - sim_time
+- name: tnf-off
+  kind: single
+  base_model: viva_tb_multiscale.composites.nfkb_signaling.nfkb_signaling
+  status: ran
+  metrics: *id001
+pipeline_gate:
+  gate_evaluator:
+    result: not_started
+    blocked_by: []
+    evaluated_by: code
+    diverges_from_authored: false
+claim: The reused Lipniacki (2004) NF-κB model, wrapped via viva-tellurium with no new code, reproduces
+  TNF-driven nuclear NF-κB activation — a ~29× rise under TNF versus a flat control without it — establishing
+  the signaling-scale substrate that underlies the NF-κB signal-activation interval of Marino et al. (2015)
+  Fig 7.
+findings:
+- id: nfkb-tnf-activation
+  summary: TNF drives nuclear NF-κB activation in the reuse-only composite; removing TNF abolishes it.
+  tier: observation
+  mechanism_origin: engineered
+  evidence:
+    observed: Nuclear free NF-κB rises from 0.00230 to a peak of 0.06561 model units (28.6× over baseline)
+      over a 6 h run with TNF_R=1.0, and oscillates; with TNF removed (TNF_R=0.0) it stays flat at 0.00230
+      (1.00×). 240 emitted frames per run, Lipniacki 2004 SBML via TelluriumProcess.
+  expected:
+    cites:
+    - marino2015macrophage
+falsifiability: If nuclear NF-κB rose equally with TNF removed, or failed to rise under TNF, the reuse
+  would not reproduce the TNF-gated activation Marino Fig 7 depends on.
+limitations: This reproduces only the single-cell signaling scale. The Marino Fig 7 result — that the
+  NF-κB signal-activation interval predicts granuloma outcome — requires the granuloma-scale lattice ABM
+  (the planned viva-gransim module), which is not yet built. No physical calibration of the model time
+  axis.
+report:
+  verdict: qualified
+  confidence: medium
+  evidence_quality: literature-matched
+  caveat: Signaling substrate only; the granuloma-scale link to outcome is not yet modeled.
+  main_insight: Pure catalog reuse (viva-tellurium + Lipniacki SBML) recovers TNF-gated NF-κB activation.
+verdict: qualified

@@ -56,8 +56,12 @@ _EMIT = {"species_store": "map[float]", "time_store": "float"}
         },
     },
 )
-def build_nfkb_signaling_document(*, tnf: float = 1.0, interval: float = 180.0) -> dict:
-    """Return the process-bigraph state document for one TNF-driven NF-kB cell."""
+def build_nfkb_signaling_document(*, tnf: float = 1.0, interval: float = 180.0, core=None, **_) -> dict:
+    """Return the process-bigraph state document for one TNF-driven NF-kB cell.
+
+    Accepts (and ignores) ``core`` and any extra kwargs the generator framework
+    passes — the document is static and needs no core at build time.
+    """
     return {
         "nfkb": {
             "_type": "process",
@@ -69,9 +73,10 @@ def build_nfkb_signaling_document(*, tnf: float = 1.0, interval: float = 180.0) 
                 "bulk_species": False,
             },
             "interval": float(interval),
-            # Standalone (non-coupled): wire only the outputs; the input `species`
-            # port (maybe[map]) stays inert so it does not clash with the
-            # overwrite[map] output on the shared store.
+            # Standalone (non-coupled): wire outputs to stores whose names DIFFER
+            # from the port names, so the process's own maybe[map] `species` input
+            # port is not auto-wired by name to the overwrite[map] output store
+            # (which makes realization fail with a Maybe-vs-Overwrite wrapping clash).
             "outputs": {"species": ["species_store"], "time": ["time_store"]},
         },
         "emitter": {
