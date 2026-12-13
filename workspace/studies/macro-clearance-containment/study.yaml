@@ -6,15 +6,8 @@ execution_status: completed
 phase: Decide
 investigation: repro-macrophage-polarization
 title: Does extracellular clearance rescue the signal→containment link?
-question: The capstone study found the distal NF-κB-signal→granuloma-containment link only a borderline
-  trend (one-sided MWU p=0.059 at n=24), limited by a heavy tail of stochastic early extracellular escape.
-  Does adding a basal extracellular-Mtb clearance mechanism — innate/drainage removal of free bacteria,
-  applied symmetrically to both TNF arms — dampen that tail and let the containment contrast clear significance?
-objective: Run the multiscale_granuloma composite TNF-on vs TNF-off at a sweep of ext_clearance levels
-  (0, 0.01, 0.02, 0.03, 0.05 per tick), 24 seeds/arm, and map how the escape tail and the signal→containment
-  contrast trade off against clearance strength. The mechanism was explicitly approved by the expert;
-  the pre-registered test level is 0.05 (≈2.5× the 0.02/tick free-growth rate), chosen a priori, not swept
-  to a target.
+question: The capstone study found the distal NF-κB-signal→granuloma-containment link only a borderline trend (one-sided MWU p=0.059 at n=24), limited by a heavy tail of stochastic early extracellular escape. Does adding a basal extracellular-Mtb clearance mechanism — innate/drainage removal of free bacteria, applied symmetrically to both TNF arms — dampen that tail and let the containment contrast clear significance?
+objective: Run the multiscale_granuloma composite TNF-on vs TNF-off at a sweep of ext_clearance levels (0, 0.01, 0.02, 0.03, 0.05 per tick), 24 seeds/arm, and map how the escape tail and the signal→containment contrast trade off against clearance strength. The mechanism was explicitly approved by the expert; the pre-registered test level is 0.05 (≈2.5× the 0.02/tick free-growth rate), chosen a priori, not swept to a target.
 baseline:
 - name: multiscale_no_clearance
   composite: viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma
@@ -44,8 +37,7 @@ conditions:
     diff_from_baseline: ext_clearance=0.05 (basal free-Mtb clearance on)
   model_settings: []
 units_and_time:
-  tick: shared model-time units; 21600-unit run as in the capstone; ext_clearance is a per-tick multiplicative
-    sink on free Mtb. Uncalibrated to physical time.
+  tick: shared model-time units; 21600-unit run as in the capstone; ext_clearance is a per-tick multiplicative sink on free Mtb. Uncalibrated to physical time.
   quantities:
     bacterial_load: Mtb model units
     m1_fraction: dimensionless
@@ -60,47 +52,32 @@ pipeline_gate:
     blocked_by: []
     evaluated_by: code
     diverges_from_authored: false
-claim: 'The proposed extracellular-clearance fix does NOT rescue the signal→containment link: across a
-  24-seed, five-level sweep, the clearance that removes the stochastic escape tail does so by containing
-  BOTH TNF arms, collapsing the contrast (off/on median ratio 21.6×→~1×) and worsening the rank test (p
-  0.059→0.18) rather than sharpening it. This refutes the rescue hypothesis and shows the capstone''s
-  borderline significance is an irreducible escape-vs-signal coupling, not a removable nuisance tail.'
+claim: 'The proposed extracellular-clearance fix does NOT rescue the signal→containment link: across a 24-seed, five-level sweep, the clearance that removes the stochastic escape tail does so by containing BOTH TNF arms, collapsing the contrast (off/on median ratio 21.6×→~1×) and worsening the rank test (p 0.059→0.18) rather than sharpening it. This refutes the rescue hypothesis and shows the capstone''s borderline significance is an irreducible escape-vs-signal coupling, not a removable nuisance tail.'
 findings:
 - id: clearance-tail-vs-contrast-tradeoff
-  summary: Clearance trades the escape tail against the signal contrast monotonically; no level both trims
-    the tail and keeps the contrast.
+  summary: Clearance trades the escape tail against the signal contrast monotonically; no level both trims the tail and keeps the contrast.
   tier: observation
   mechanism_origin: emergent
   evidence:
-    observed: 'Five-level ext_clearance sweep, 24 seeds/arm, TNF on vs off, peak bacterial load. ec=0:
-      p=0.059, off/on ratio=21.6×, escapes(>1000) 6on/11off, contained(<100) 17on/9off; ec=0.01: p=0.102,
-      off/on ratio=3.1×, escapes(>1000) 1on/0off, contained(<100) 18on/15off; ec=0.02: p=0.177, off/on
-      ratio=1.0×, escapes(>1000) 0on/0off, contained(<100) 24on/24off; ec=0.03: p=0.182, off/on ratio=1.0×,
-      escapes(>1000) 0on/0off, contained(<100) 24on/24off; ec=0.05: p=0.166, off/on ratio=1.1×, escapes(>1000)
-      0on/0off, contained(<100) 24on/24off. As clearance rises the escape tail shrinks (6/11 → 1/0 → 0/0
-      seeds >1000) but the off-vs-on ratio collapses (21.6× → 3.1× → ~1×) and the one-sided MWU p worsens
-      monotonically (0.059 → 0.102 → 0.18), never crossing 0.05. The contrast is maximal at zero clearance.'
+    observed: 'Five-level ext_clearance sweep, 24 seeds/arm, TNF on vs off, peak bacterial load. ec=0: p=0.059, off/on ratio=21.6×, escapes(>1000) 6on/11off, contained(<100) 17on/9off; ec=0.01: p=0.102, off/on ratio=3.1×, escapes(>1000) 1on/0off, contained(<100) 18on/15off; ec=0.02: p=0.177, off/on ratio=1.0×, escapes(>1000) 0on/0off, contained(<100) 24on/24off; ec=0.03: p=0.182, off/on ratio=1.0×, escapes(>1000) 0on/0off, contained(<100) 24on/24off; ec=0.05: p=0.166, off/on ratio=1.1×, escapes(>1000) 0on/0off, contained(<100) 24on/24off. As clearance rises the escape tail shrinks (6/11 → 1/0 → 0/0 seeds >1000) but the off-vs-on ratio collapses (21.6× → 3.1× → ~1×) and the one-sided MWU p worsens monotonically (0.059 → 0.102 → 0.18), never crossing 0.05. The contrast is maximal at zero clearance.'
   expected:
     cites:
     - marino2015macrophage
   status: informational
+  statement: Across the five-level extracellular-clearance sweep (24 seeds/arm), trimming the stochastic escape tail and preserving the TNF signal→containment contrast pull in opposite directions. As ext_clearance rises 0 → 0.05, the heavy escape tail shrinks monotonically (seeds with peak load >1000 fall from 6-on/11-off at ec=0 to 1-on/0-off at ec=0.01 to 0/0 by ec=0.02), but the TNF-off-vs-on median ratio collapses with it (21.6× → 3.1× → ~1×) and the one-sided Mann–Whitney p worsens monotonically (0.059 → 0.102 → ~0.18), never crossing 0.05. The contrast is maximal at exactly zero clearance, so there is no sweep level that both dampens the tail and keeps the signal.
+  explanation: "The tail and the contrast are not two independent knobs: the same early-escape stochasticity that produces the heavy >1000 tail is also the variance the NF-κB polarization signal acts on, so a uniform sink that removes the tail necessarily removes what the signal was distinguishing. That is why every positive clearance level degrades rather than sharpens the contrast — the p-value drifts away from significance (0.059 → 0.102 → ~0.18) and the off/on ratio falls toward 1× precisely as the escape counts go to zero, with both arms reaching 24/24 containment at ec ≥ 0.02. The monotonic, no-interior-optimum shape is the mechanistic reason behind the sibling refutation (clearance-substitutes-for-polarization): the borderline distal link is an intrinsic escape-vs-signal coupling, not a separable nuisance tail. This reads meaning off the recorded sweep only; the measured p-values, ratios, and escape/containment counts remain the run's graded evidence. Only the expert-approved uniform first-order extracellular sink was tested, so saturable, threshold-gated, or rim-restricted clearance forms remain genuine open alternatives rather than settled refutations."
 - id: clearance-substitutes-for-polarization
-  summary: The clearance that removes the tail contains both arms, making containment signal-independent
-    — so the borderline distal link is intrinsic, not a cleanable artifact.
+  summary: The clearance that removes the tail contains both arms, making containment signal-independent — so the borderline distal link is intrinsic, not a cleanable artifact.
   tier: interpretation
   mechanism_origin: emergent
   evidence:
-    observed: At ext_clearance ≥ 0.02 both TNF arms contain all 24/24 seeds (median load ~22 in both)
-      and there are zero escapes — containment becomes independent of the NF-κB signal. The added clearance
-      pathway substitutes for M1 polarization rather than unmasking its effect. The hypothesis that a
-      refined clearance mechanism would make signal→containment significant is therefore refuted for this
-      mechanism form; the capstone's p=0.059 reflects a genuine competition between stochastic early escape
-      and the polarization signal, which cannot be removed without also removing the signal's role in
-      the outcome.
+    observed: At ext_clearance ≥ 0.02 both TNF arms contain all 24/24 seeds (median load ~22 in both) and there are zero escapes — containment becomes independent of the NF-κB signal. The added clearance pathway substitutes for M1 polarization rather than unmasking its effect. The hypothesis that a refined clearance mechanism would make signal→containment significant is therefore refuted for this mechanism form; the capstone's p=0.059 reflects a genuine competition between stochastic early escape and the polarization signal, which cannot be removed without also removing the signal's role in the outcome.
   expected:
     cites:
     - marino2015macrophage
   status: refutes
+  statement: 'Adding basal extracellular-Mtb clearance does not rescue the signal→containment link. The clearance level that erases the stochastic escape tail (zero seeds above 1000 at ext_clearance ≥ 0.02) contains both TNF arms equally (24/24 seeds, median peak load ~22 in each), collapsing the TNF-off-vs-on contrast from 21.6× to ~1× and worsening the one-sided Mann–Whitney from p=0.059 to p≈0.18. The rescue hypothesis is refuted for this mechanism form: the borderline distal link is intrinsic to the polarization→outcome coupling, not a removable nuisance tail.'
+  explanation: "The proposed fix does remove the heavy tail of early extracellular escape, but it does so by substituting for M1 polarization rather than unmasking it. Once first-order clearance alone contains the infection in every seed, the NF-κB signal has nothing left to distinguish, so the off-vs-on contrast collapses and the rank test drifts monotonically further from significance as clearance rises (p 0.059 → 0.102 → ~0.18 across the five-level sweep, with the off/on ratio falling 21.6× → 3.1× → ~1×). The capstone's borderline p=0.059 therefore reflects a genuine competition between stochastic early escape and the polarization signal — an irreducible coupling that cannot be dampened without also dissolving the signal's role in the outcome. Only the expert-approved uniform first-order extracellular sink was tested, so saturable, threshold-gated, or spatially-restricted clearance forms remain genuine open alternatives, not settled refutations. This reads meaning off the recorded 24-seed sweep; the measured ratios, p-values, and 24/24 containment counts remain the run's graded evidence."
 robustness:
   n_seeds: 24
   seeds:
@@ -130,43 +107,26 @@ robustness:
   - 24
   ensemble_statistic: Mann-Whitney U
   artifact: ensemble.json
-  sweep: ext_clearance ∈ {0.0, 0.01, 0.02, 0.03, 0.05}; the 0.0 level reproduces the capstone (p=0.059,
-    ratio 21.6×) as an internal reproducibility control.
+  sweep: ext_clearance ∈ {0.0, 0.01, 0.02, 0.03, 0.05}; the 0.0 level reproduces the capstone (p=0.059, ratio 21.6×) as an internal reproducibility control.
   note: Gated on the ensemble sweep (a phase curve over clearance level), never a flagship seed.
 controls:
   negative: TNF-off arm at each clearance level — NF-κB at rest; the signal-free comparator.
   positive: TNF-on arm — NF-κB active.
-  internal: ext_clearance=0 reproduces the capstone result (p=0.059, 21.6×), confirming the sweep is anchored
-    to the known baseline.
+  internal: ext_clearance=0 reproduces the capstone result (p=0.059, 21.6×), confirming the sweep is anchored to the known baseline.
 alternative_hypotheses:
-- hypothesis: A smaller clearance between 0 and 0.01 might trim only the worst tail while preserving the
-    contrast.
-  excluded_by: The contrast (ratio and p) is maximal at exactly zero clearance and declines monotonically
-    with any positive level, so no positive clearance improves on zero — there is no interior optimum
-    that both trims the tail and keeps the signal.
-- hypothesis: A different clearance FORM (saturable, threshold-gated, or spatially restricted to the lesion
-    rim) could rescue the contrast where a uniform first-order sink does not.
-  excluded_by: NOT excluded — only the expert-approved uniform first-order extracellular sink was tested
-    (provided-mechanisms-only). This remains a genuine open alternative and is recorded as a limitation
-    / follow-up, not a settled result.
-falsifiability: If any ext_clearance level had produced a significant containment contrast (one-sided
-  MWU p<0.05 with off/on ratio >1), the rescue hypothesis would hold. None did; the trend is monotonically
-  against it.
+- hypothesis: A smaller clearance between 0 and 0.01 might trim only the worst tail while preserving the contrast.
+  excluded_by: The contrast (ratio and p) is maximal at exactly zero clearance and declines monotonically with any positive level, so no positive clearance improves on zero — there is no interior optimum that both trims the tail and keeps the signal.
+- hypothesis: A different clearance FORM (saturable, threshold-gated, or spatially restricted to the lesion rim) could rescue the contrast where a uniform first-order sink does not.
+  excluded_by: NOT excluded — only the expert-approved uniform first-order extracellular sink was tested (provided-mechanisms-only). This remains a genuine open alternative and is recorded as a limitation / follow-up, not a settled result.
+falsifiability: If any ext_clearance level had produced a significant containment contrast (one-sided MWU p<0.05 with off/on ratio >1), the rescue hypothesis would hold. None did; the trend is monotonically against it.
 limitations:
-- Only one clearance mechanism form was tested — a uniform per-tick first-order sink on free extracellular
-  Mtb (the expert-approved term); saturable, threshold, or spatially-targeted clearance forms are untested
-  and could behave differently.
+- Only one clearance mechanism form was tested — a uniform per-tick first-order sink on free extracellular Mtb (the expert-approved term); saturable, threshold, or spatially-targeted clearance forms are untested and could behave differently.
 - GranSim here is a clean-room reproduction (viva-gransim), not the upstream engine; units are uncalibrated.
-- The capstone's open question — what, if anything, makes the distal signal→containment link significant
-  in this reproduction — remains open; this study shows that simply adding free-Mtb clearance is not the
-  answer.
+- The capstone's open question — what, if anything, makes the distal signal→containment link significant in this reproduction — remains open; this study shows that simply adding free-Mtb clearance is not the answer.
 report:
   verdict: qualified
   confidence: medium
   evidence_quality: model-internal
-  caveat: 'Honest negative: the proposed clearance fix refutes its own rescue hypothesis — it makes containment
-    signal-independent rather than sharpening the signal contrast.'
-  main_insight: 'Removing the stochastic escape tail (via basal extracellular clearance) removes the signal→containment
-    contrast with it: by ext_clearance≥0.02 both TNF arms contain all seeds, so the capstone’s borderline
-    p=0.059 is an intrinsic escape-vs-signal coupling, not a cleanable nuisance.'
+  caveat: 'Honest negative: the proposed clearance fix refutes its own rescue hypothesis — it makes containment signal-independent rather than sharpening the signal contrast.'
+  main_insight: 'Removing the stochastic escape tail (via basal extracellular clearance) removes the signal→containment contrast with it: by ext_clearance≥0.02 both TNF arms contain all seeds, so the capstone’s borderline p=0.059 is an intrinsic escape-vs-signal coupling, not a cleanable nuisance.'
 verdict: qualified

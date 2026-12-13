@@ -10,19 +10,13 @@ baseline:
   params: {}
 variants:
 - name: tnf-off
-  description: 'TNF stimulus removed (TNF_R=0) — NF-κB stays at rest; negative control: the granuloma
-    should fail to contain the infection.'
+  description: 'TNF stimulus removed (TNF_R=0) — NF-κB stays at rest; negative control: the granuloma should fail to contain the infection.'
   params:
     tnf: 0.0
 investigation: repro-macrophage-polarization
 title: NF-κB signal → granuloma outcome, across scales (Marino Fig 7)
-question: Does the molecular-scale NF-κB signal, coupled through macrophage polarization, determine granuloma
-  outcome — reproducing Marino 2015 Fig 7 as a multiscale statement where TNF-driven NF-κB activation
-  tips M1/M2 balance and thus containment vs dissemination?
-objective: Run the multiscale_granuloma composite (Lipniacki NF-κB via viva-tellurium → activation adapter
-  → GranSim granuloma ABM via viva-gransim) with TNF on vs off, and show that only the TNF-driven NF-κB
-  signal produces M1-dominant polarization and contains the infection, while its absence yields an M2-skewed,
-  disseminating lesion.
+question: Does the molecular-scale NF-κB signal, coupled through macrophage polarization, determine granuloma outcome — reproducing Marino 2015 Fig 7 as a multiscale statement where TNF-driven NF-κB activation tips M1/M2 balance and thus containment vs dissemination?
+objective: Run the multiscale_granuloma composite (Lipniacki NF-κB via viva-tellurium → activation adapter → GranSim granuloma ABM via viva-gransim) with TNF on vs off, and show that only the TNF-driven NF-κB signal produces M1-dominant polarization and contains the infection, while its absence yields an M2-skewed, disseminating lesion.
 readouts:
 - name: bacterial_load
   store_path: bacterial_load
@@ -50,8 +44,7 @@ conditions:
     diff_from_baseline: tnf=0.0 (no TNF → NF-κB stays at rest)
   model_settings: []
 units_and_time:
-  tick: shared model-time units; NF-κB step 180, granuloma readout 360; a 21600-unit run (~60 granuloma
-    readouts). Uncalibrated to physical time.
+  tick: shared model-time units; NF-κB step 180, granuloma readout 360; a 21600-unit run (~60 granuloma readouts). Uncalibrated to physical time.
   quantities:
     bacterial_load: Mtb model units
     nfkb_activation: dimensionless 0..1
@@ -136,58 +129,32 @@ simulation_set:
   base_model: viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma
   status: ran
   metrics: *id001
-claim: Coupled across scales (Lipniacki NF-κB → activation adapter → GranSim ABM), the molecular NF-κB
-  signal robustly controls macrophage M1/M2 polarization — the proximal mechanism of Marino 2015 Fig 7
-  — and shifts the granuloma toward containment; across a 24-seed ensemble the downstream signal→containment
-  effect is a strong directional trend (median bacterial load ~22× lower under TNF) that stays just shy
-  of significance (one-sided MWU p=0.059) because both arms carry a heavy tail of stochastic early escape.
+claim: Coupled across scales (Lipniacki NF-κB → activation adapter → GranSim ABM), the molecular NF-κB signal robustly controls macrophage M1/M2 polarization — the proximal mechanism of Marino 2015 Fig 7 — and shifts the granuloma toward containment; across a 24-seed ensemble the downstream signal→containment effect is a strong directional trend (median bacterial load ~22× lower under TNF) that stays just shy of significance (one-sided MWU p=0.059) because both arms carry a heavy tail of stochastic early escape.
 findings:
 - id: nfkb-controls-polarization-multiscale
-  summary: The molecular NF-κB signal robustly determines macrophage M1/M2 polarization at the granuloma
-    scale.
+  summary: The molecular NF-κB signal robustly determines macrophage M1/M2 polarization at the granuloma scale.
   tier: mechanism
   mechanism_origin: engineered
   evidence:
-    observed: Across 24 seeds, final M1 fraction is 0.848±0.027 with TNF (NF-κB active) vs 0.583±0.044
-      without (NF-κB at rest) — no overlap between arms, Mann-Whitney one-sided p<1e-6. The only difference
-      between arms is the TNF stimulus to the Lipniacki NF-κB model, which reaches the granuloma solely
-      through the nfkb_activation coupling port.
+    observed: Across 24 seeds, final M1 fraction is 0.848±0.027 with TNF (NF-κB active) vs 0.583±0.044 without (NF-κB at rest) — no overlap between arms, Mann-Whitney one-sided p<1e-6. The only difference between arms is the TNF stimulus to the Lipniacki NF-κB model, which reaches the granuloma solely through the nfkb_activation coupling port.
   expected:
     cites:
     - marino2015macrophage
-  statement: 'Coupling the Lipniacki NF-κB model into the GranSim ABM through the nfkb_activation port,
-    the molecular TNF→NF-κB signal cleanly controls macrophage M1/M2 polarization at the granuloma scale:
-    across 24 seeds the final M1 fraction is 0.848±0.027 with NF-κB active versus 0.583±0.044 at rest,
-    with no overlap between the arms (Mann-Whitney one-sided p<1e-6). This is the proximal half of Marino
-    2015 Fig 7, and it reproduces robustly.'
+  statement: 'Coupling the Lipniacki NF-κB model into the GranSim ABM through the nfkb_activation port, the molecular TNF→NF-κB signal cleanly controls macrophage M1/M2 polarization at the granuloma scale: across 24 seeds the final M1 fraction is 0.848±0.027 with NF-κB active versus 0.583±0.044 at rest, with no overlap between the arms (Mann-Whitney one-sided p<1e-6). This is the proximal half of Marino 2015 Fig 7, and it reproduces robustly.'
   status: confirms
+  explanation: 'This is the proximal half of Marino 2015 Fig 7, and it reproduces cleanly. Toggling only the TNF stimulus to the Lipniacki NF-κB model — which reaches the granuloma solely through the nfkb_activation coupling port — moves the final M1 fraction from 0.583±0.044 at rest to 0.848±0.027 when NF-κB is active, with no overlap between the two 24-seed arms and a one-sided Mann-Whitney p<1e-6. Because the only thing that differs between arms is that single molecular signal, the separation is causal within the coupled model: the molecular TNF→NF-κB state determines macrophage M1/M2 balance at the granuloma scale. This is the robust, mechanism-tier half of the figure, and it stands in deliberate contrast to the distal half (signal→containment), which reproduces only as a well-powered directional trend (one-sided MWU p=0.059 at n=24, and still non-significant at matched n=40 even once the Sershen 2016 per-compartment carrying capacity K=220 bounds the stochastic escape tail — p=0.090 without the cap, 0.109 with it). The polarization link itself carries none of that ambiguity; it is the clean upstream result on which the borderline downstream containment claim depends.'
 - id: signal-to-outcome-suggestive
-  summary: NF-κB shifts the granuloma strongly toward containment, but a heavy escape tail keeps the effect
-    just shy of significance at n=24.
+  summary: NF-κB shifts the granuloma strongly toward containment, but a heavy escape tail keeps the effect just shy of significance at n=24.
   tier: interpretation
   mechanism_origin: emergent
   evidence:
-    observed: Peak bacterial load median 30 (TNF-on) vs 645 (TNF-off), a 21.6× shift toward containment;
-      17/24 on-seeds contain (<100) vs 9/24 off. But both arms carry a heavy right tail of stochastic
-      early extracellular escape (6 on vs 11 off seeds exceed 1000; maxima ~24–32k), so the rank test
-      lands at Mann-Whitney one-sided p=0.059 — a strong directional trend that does not clear 0.05 even
-      at n=24. The proximal mechanism (polarization) is robust (p<1e-6); the distal Fig-7 claim (signal→outcome)
-      is a well-powered borderline trend, not a clean significant effect.
+    observed: Peak bacterial load median 30 (TNF-on) vs 645 (TNF-off), a 21.6× shift toward containment; 17/24 on-seeds contain (<100) vs 9/24 off. But both arms carry a heavy right tail of stochastic early extracellular escape (6 on vs 11 off seeds exceed 1000; maxima ~24–32k), so the rank test lands at Mann-Whitney one-sided p=0.059 — a strong directional trend that does not clear 0.05 even at n=24. The proximal mechanism (polarization) is robust (p<1e-6); the distal Fig-7 claim (signal→outcome) is a well-powered borderline trend, not a clean significant effect.
   expected:
     cites:
     - marino2015macrophage
-  statement: 'Coupling the Lipniacki NF-κB model through the activation adapter into the GranSim ABM,
-    the molecular signal shifts the granuloma strongly toward containment — peak bacterial load median
-    30 with TNF-on versus 645 with TNF-off, a 21.6× reduction, with 17/24 on-seeds contained vs 9/24 off
-    — but across 24 seeds that shift lands at one-sided MWU p=0.059, just shy of significance, because
-    a heavy tail of early stochastic escape (seeds reaching ~24–32k in both arms) inflates the rank test.
-    The proximal half of Fig 7 (TNF-gated M1 polarization: 0.848±0.027 vs 0.583±0.044, p<1e-6) reproduces
-    robustly; the distal signal→containment link is a strong but borderline trend here. The follow-up
-    macro-carrying-capacity-containment adds the GranSim per-compartment carrying capacity (Sershen 2016
-    K=220) that this reproduction had omitted — the real source of the escape tail — and shows it bounds
-    the tail by >10× yet leaves the link non-significant (matched n=40: p=0.090 no cap, 0.109 with cap),
-    so the borderline-ness is intrinsic to the polarization→outcome coupling, not the escape artifact.'
+  statement: 'Coupling the Lipniacki NF-κB model through the activation adapter into the GranSim ABM, the molecular signal shifts the granuloma strongly toward containment — peak bacterial load a median of 30 with TNF-on versus 645 with TNF-off, a 21.6× reduction, with 17 of 24 on-seeds contained versus 9 of 24 off — but across 24 seeds that shift lands at one-sided MWU p=0.059, just shy of significance, because a heavy tail of early stochastic escape in both arms inflates the rank test. The proximal half of Marino 2015 Fig 7 (TNF-gated M1 polarization: final M1 fraction 0.848±0.027 vs 0.583±0.044, p<1e-6) reproduces robustly; the distal signal→containment link is a strong but borderline trend. The follow-up macro-carrying-capacity-containment study adds the GranSim per-compartment carrying capacity (Sershen 2016 K=220) that this reproduction had omitted — the real source of the escape tail — and shows it bounds the tail by more than 10× yet still leaves the link non-significant (matched n=40: p=0.090 without the cap, 0.109 with it), so the borderline result is intrinsic to the polarization→outcome coupling, not an artifact of the uncontrolled escape tail.'
   status: partial
+  explanation: "Read as a reproduction of Marino 2015 Fig 7, the coupled model (Lipniacki NF-κB → activation adapter → GranSim ABM) splits the figure into a proximal half that holds cleanly and a distal half that only trends. The molecular TNF→NF-κB signal moves the granuloma in the predicted direction and by a large margin — peak bacterial load a median of 30 with the signal on versus 645 with it off, a 21.6× shift toward containment, and 17 of 24 seeds contained versus 9 of 24 — yet the rank test lands at one-sided MWU p=0.059, just outside significance, because a heavy tail of early stochastic escape in both arms blunts the median separation. The honest reading is that the distal signal→outcome link is a strong but borderline directional trend, not the clean effect the proximal polarization result is (final M1 fraction 0.848±0.027 vs 0.583±0.044, p<1e-6). The follow-up macro-carrying-capacity-containment study settles whether that borderline-ness is an artifact: adding the GranSim per-compartment carrying capacity (Sershen 2016 K=220) that this reproduction had omitted — the actual source of the escape tail — bounds the tail by more than 10× but still leaves the link non-significant at matched n=40 (p=0.090 without the cap, 0.109 with it). So the near-miss is intrinsic to the polarization→outcome coupling at this scale rather than a consequence of the uncontrolled escape tail; capping the tail does not rescue significance. Net: Fig 7's proximal mechanism (TNF-gated NF-κB → M1 polarization) reproduces robustly, its distal containment claim reproduces only as a well-powered directional trend, and that trend's failure to clear 0.05 is a property of the coupled system, not a fixable numerical artifact."
 robustness:
   n_seeds: 24
   seeds:
@@ -217,41 +184,26 @@ robustness:
   - 24
   ensemble_statistic: Mann-Whitney U
   artifact: ensemble.json
-  power_note: 'Grown from n=10 to n=24/arm to settle the open question: polarization stayed robust (p
-    9e-5→<1e-6) and containment firmed (median ratio 15.8×→21.6×, p 0.11→0.059) but did not cross 0.05
-    — a well-powered borderline, not a power artifact.'
-  note: Gated on the ensemble, not a flagship seed; the dashboard canonical runs (seed 1) are illustrative
-    single examples.
+  power_note: 'Grown from n=10 to n=24/arm to settle the open question: polarization stayed robust (p 9e-5→<1e-6) and containment firmed (median ratio 15.8×→21.6×, p 0.11→0.059) but did not cross 0.05 — a well-powered borderline, not a power artifact.'
+  note: Gated on the ensemble, not a flagship seed; the dashboard canonical runs (seed 1) are illustrative single examples.
 controls:
-  negative: tnf-off variant — identical ABM, NF-κB held at rest; should fail to polarize M1 / fail to
-    contain.
+  negative: tnf-off variant — identical ABM, NF-κB held at rest; should fail to polarize M1 / fail to contain.
   positive: tnf-on baseline — NF-κB active.
 alternative_hypotheses:
 - hypothesis: The M1/M2 separation is a trivial echo of the activation input, not a granuloma-scale effect.
-  excluded_by: Both arms run the identical GranSim ABM; only the upstream NF-κB input differs, and it
-    acts solely through the polarization port — so the separation IS the granuloma-scale response to the
-    molecular signal.
+  excluded_by: Both arms run the identical GranSim ABM; only the upstream NF-κB input differs, and it acts solely through the polarization port — so the separation IS the granuloma-scale response to the molecular signal.
 - hypothesis: The outcome shift is driven by something other than polarization.
-  excluded_by: The only quantity differing between arms is nfkb_activation, whose single effect in the
-    ABM is to bias M1/M2; any outcome difference is therefore mediated by polarization.
-falsifiability: If M1 fraction did not separate between TNF-on and TNF-off, or if the bacterial-load distributions
-  were indistinguishable, the multiscale coupling would not reproduce the Marino Fig 7 mechanism.
+  excluded_by: The only quantity differing between arms is nfkb_activation, whose single effect in the ABM is to bias M1/M2; any outcome difference is therefore mediated by polarization.
+falsifiability: If M1 fraction did not separate between TNF-on and TNF-off, or if the bacterial-load distributions were indistinguishable, the multiscale coupling would not reproduce the Marino Fig 7 mechanism.
 limitations:
-- GranSim here is a clean-room reproduction (viva-gransim), not the upstream engine; model time is uncalibrated
-  and bacterial units are dimensionless.
-- The containment outcome is heavy-tailed and the signal→containment effect stays just shy of significance
-  (one-sided MWU p=0.059) even at n=24/arm — the distal link is a strong directional trend, not an established
-  significant effect.
-- The follow-up study macro-clearance-containment tested a basal extracellular-clearance fix and refuted
-  it (clearance contains both arms, making containment signal-independent), so the borderline p is an
-  intrinsic escape-vs-signal coupling, not a cleanable tail.
+- GranSim here is a clean-room reproduction (viva-gransim), not the upstream engine; model time is uncalibrated and bacterial units are dimensionless.
+- The containment outcome is heavy-tailed and the signal→containment effect stays just shy of significance (one-sided MWU p=0.059) even at n=24/arm — the distal link is a strong directional trend, not an established significant effect.
+- The follow-up study macro-clearance-containment tested a basal extracellular-clearance fix and refuted it (clearance contains both arms, making containment signal-independent), so the borderline p is an intrinsic escape-vs-signal coupling, not a cleanable tail.
 - A single grid size (30) and parameter point are shown.
 report:
   verdict: qualified
   confidence: medium
   evidence_quality: literature-matched
-  caveat: Proximal mechanism (NF-κB→polarization) robust (p<1e-6, n=24); distal signal→containment a strong
-    borderline trend (median 21.6×, p=0.059).
-  main_insight: Across scales, the molecular NF-κB signal robustly sets macrophage polarization; its translation
-    to granuloma containment is a strong but heavy-tailed trend (21.6×, p=0.059 at n=24) in this reproduction.
+  caveat: Proximal mechanism (NF-κB→polarization) robust (p<1e-6, n=24); distal signal→containment a strong borderline trend (median 21.6×, p=0.059).
+  main_insight: Across scales, the molecular NF-κB signal robustly sets macrophage polarization; its translation to granuloma containment is a strong but heavy-tailed trend (21.6×, p=0.059 at n=24) in this reproduction.
 verdict: qualified
