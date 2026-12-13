@@ -57,8 +57,38 @@ description: 'Figure-reproduction investigation for `marino2015macrophage`. Goal
   - **`macro-fig2-spatial-validation`** — Fig 2 — spatial polarization vs NHP (Fig 2)
 
 
-  Status: **design stage** — paper registered as a Resource; no composite built or run yet. See `workspace/notes/reuse-and-new-modules.md`.
-  Build each study via /model-build.
+  ## Results — qualified reproduction
+
+
+  The composite was built (`viva-gransim` lattice ABM + Lipniacki NF-kB signaling, coupled across scales) and
+  run. Headline: **Fig 7 proximal step reproduces robustly** (NF-kB -> M1, p < 1e-6); the **distal signal ->
+  containment step is borderline/intrinsic** (p ~ 0.06-0.11; three provided containment mechanisms each help
+  both arms, so none sharpens it).
+
+
+  **Fig 4A (R_GP dynamics) — a four-study mechanistic ladder** (full synthesis in
+  [`reports/rgp-crossover-arc.md`](reports/rgp-crossover-arc.md)):
+
+
+  1. `macro-rgp-dynamics` — reproduces the **association** (contained carry higher R_GP, p ~ 3e-3); at a fixed
+  signal R_GP does not separate outcomes (p ~ 0.40), so its predictive power is signal-mediated.
+
+  2. `macro-rgp-crossover` — the IL-10/STAT3 arm reproduces the **contained-lesion resolution** (R_GP 1.03 ->
+  0.64) but not the crossover; localizes the gap to the missing dynamic TNF -> NF-kB drive.
+
+  3. `tnf-driven-nfkb-crossover` — the dynamic drive is live but still no crossover (verdict refuted); deeper
+  cause: load does not drive TNF (M2-dominance) and polarization is a one-way commitment.
+
+  4. `load-driven-tnf-reversible-polarization` — completing the load -> TNF -> NF-kB chain + reversible
+  polarization reproduces the **over-inflammation disseminating lesion** (8/15, first time) but still not the
+  ensemble crossover: the same plasticity prevents cleared lesions from resolving.
+
+
+  **Conclusion:** the crossover needs two opposite-signed behaviours at once (disseminating R_GP up + contained
+  down); the documented binary gate-and-flip mechanisms reproduce each half in isolation but share plasticity
+  machinery that pulls both classes the same way. Closing the gap is a **model-class step** — a continuous,
+  history-dependent polarization state with stimulus-withdrawal resolution — not another switch. No mechanism
+  was tuned to force a figure. Still open: Fig 2 (spatial) and the Fig 7 signal-INTERVAL sweep.
 
   '
 studies:
@@ -74,13 +104,26 @@ studies:
 executive:
   what_is_this: 'A figure-reproduction investigation: rebuild the model of marino2015macrophage as a process-bigraph
     composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
-  verdict: Reproduction scaffolded; paper registered as a Resource; no composite built or run yet.
+  verdict: 'Qualified reproduction. The GranSim-style lattice ABM was built (viva-gransim) and composed with
+    the Lipniacki NF-kB signaling layer across scales. Marino Fig 7 reproduces at the proximal step — NF-kB
+    robustly controls M1 polarization (M1 fraction p < 1e-6) — while the distal signal -> containment step is
+    a strong but borderline, intrinsic trend (p ~ 0.06-0.11); three provided containment mechanisms
+    (clearance, carrying capacity, fixed-count killing) each help BOTH arms, so none sharpens it. For Fig 4A
+    (R_GP dynamics) a four-study mechanistic ladder reproduced the association, the contained-lesion
+    resolution, and (newly) the over-inflammation disseminating lesion, but not the coordinated ensemble
+    crossover: the documented binary gate-and-flip mechanisms reproduce each half of the required two-class
+    divergence in isolation but share plasticity machinery that pulls both classes the same way. The remaining
+    gap is a model-class step (a continuous history-dependent polarization state with stimulus-withdrawal
+    resolution), not a missing switch. No mechanism was tuned to force a figure. See reports/rgp-crossover-arc.md.'
   verdict_status: in-progress
   decisions_needed:
-  - GranSim-style **host-immunity lattice ABM** (100x100 grid, 20um microcompartments, macrophage states
-    M0/M1/M2/M1M2 + T cells, chemotaxis). No catalog simulator reproduces GranSim; recommended path is
-    to wrap the Kirschner-lab GranSim C++ engine as `viva-gransim` rather than approximate with viva-cpm/viva-artistoo
-    (Potts != microcompartment agents).
+  - 'Continuous, history-dependent macrophage polarization state with stimulus-withdrawal resolution of M1
+    (a reduced STAT1/NF-kB/STAT3 analog of Marino''s ODE macrophage): the four-study R_GP arc localized the
+    Fig 4A crossover''s remaining requirement to this model-class step. The discrete gate-and-flip ABM can
+    reproduce either the contained-lesion resolution or the over-inflammation disseminator but not their
+    coordination, because they share the same binary plasticity machinery. Building the continuous state is
+    the open next step (proposed in load-driven-tnf-reversible-polarization''s followup); it must not be
+    approximated by making plasticity outcome-conditional, which would force the figure.'
   computed_verdict_status: in-progress
   computed_acceptance:
     criteria: []
@@ -90,17 +133,43 @@ scientific_argument:
   main_claim: Macrophage polarization ratio dynamics and the signal-interval -> outcome effect of Marino
     et al. can be reproduced by a viva composite reusing viva-multiscale-nfkb + viva-tellurium + viva-fipy
     over a GranSim lattice ABM.
-  evidence_for: []
-  evidence_against: []
+  evidence_for:
+  - 'Proximal Fig 7 step reproduced robustly: NF-kB activation controls M1 polarization across scales
+    (multiscale composite, 24-seed ensemble; M1 fraction 0.848 vs 0.583, Mann-Whitney p < 1e-6, no overlap).'
+  - 'Fig 4A association reproduced (macro-rgp-dynamics): contained granulomas carry a higher, M1-biased R_GP
+    (pooled median 2.82 vs 1.50, one-sided p ~ 3e-3), honouring Marino''s threshold of 1.'
+  - 'Fig 4A contained-lesion resolution reproduced (macro-rgp-crossover): the documented IL-10/STAT3 arm makes
+    the contained group''s R_GP resolve downward over time (1.03 -> 0.64).'
+  - 'Fig 4A over-inflammation disseminating lesion reproduced for the first time
+    (load-driven-tnf-reversible-polarization): completing the load -> TNF -> NF-kB -> R_GP chain + reversible
+    polarization gives 8/15 disseminating granulomas a high M1-biased late R_GP (mean ~7).'
+  - 'Sterilization dose-response (sibling investigation lever) is clean (p = 8.1e-7); these confirm the ABM
+    substrate behaves as designed.'
+  evidence_against:
+  - 'Distal Fig 7 step is borderline/intrinsic: signal -> containment is a strong but non-significant trend
+    (p ~ 0.059 at n=24; ~0.09-0.11 with carrying capacity; weakened to ~0.20 by fixed-count killing). Three
+    provided containment mechanisms each contain BOTH arms, so none sharpens the polarization -> outcome contrast
+    -- the borderline-ness is intrinsic to the NF-kB-gated coupling steepness, a modeling choice.'
+  - 'Fig 4A late CROSSOVER not reproduced across four studies: the documented binary mechanisms reproduce the
+    contained resolution OR the over-inflammation disseminator but never both at once (contained R_GP stays
+    above disseminating in every arm), because they share plasticity machinery that pulls both outcome classes
+    the same way. Fig 4B TNF/IL-10 ordering stays inverted for the same reason.'
+  - 'R_GP carries no outcome information independent of the input signal: at a fixed signal it does not separate
+    contained from disseminating (p ~ 0.40), so its predictive power is entirely signal-mediated.'
   key_figures:
   - marino2015macrophage Fig 4 (R_GP dynamics, contained vs disseminated)
   - marino2015macrophage Fig 3 (CFU vs R_GP)
   - marino2015macrophage Fig 7 (signal activation interval -> outcome)
   - marino2015macrophage Fig 2 (spatial pSTAT1/pSTAT3 vs NHP)
   caveats:
-  - Scaffolded only — no composite built or run yet.
-  - Source PDF is paywalled; figure inventory taken from open full-text HTML.
-  - Lattice ABM (GranSim) is a new module with no catalog equivalent.
+  - 'viva-gransim is a clean-room --reproduce of GranSim (the real engine is not publicly buildable: binary
+    only, Ubuntu 10.04/12.04), not the upstream binary; a single grid size (30) and model-time (uncalibrated
+    to Marino''s days) are used throughout.'
+  - 'Fig 2 (spatial pSTAT1/pSTAT3 vs NHP) and the full Fig 7 signal-INTERVAL sweep are not yet reproduced; the
+    signal axis is modelled as NF-kB activation MAGNITUDE, not the activation-interval delta Marino sweeps.'
+  - 'The R_GP arc stops at a documented binary (gate-and-flip) polarization model; the coordinated Fig 4A
+    crossover needs a continuous history-dependent polarization state (open decision).'
+  - Source PDF is paywalled; figure inventory taken from open full-text HTML; public repos stay cite-only.
 decision_log:
 - policy_version: '1'
   actor: orchestrator
