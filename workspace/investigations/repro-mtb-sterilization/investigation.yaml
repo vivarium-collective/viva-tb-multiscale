@@ -66,7 +66,8 @@ description: 'Figure-reproduction investigation for `pienaar2016multiscale`. Goa
   Build each study via /model-build.
 
   '
-studies: []
+studies:
+- sterilization-dose-response
 executive:
   what_is_this: 'A figure-reproduction investigation: rebuild the model of pienaar2016multiscale as a
     process-bigraph composite that reuses existing viva- simulators, then check it against the paper''s
