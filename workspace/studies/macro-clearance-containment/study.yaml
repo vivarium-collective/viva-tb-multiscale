@@ -83,7 +83,7 @@ findings:
   expected:
     cites:
     - marino2015macrophage
-  status: interpreted
+  status: informational
 - id: clearance-substitutes-for-polarization
   summary: The clearance that removes the tail contains both arms, making containment signal-independent
     — so the borderline distal link is intrinsic, not a cleanable artifact.
@@ -100,7 +100,7 @@ findings:
   expected:
     cites:
     - marino2015macrophage
-  status: interpreted
+  status: refutes
 robustness:
   n_seeds: 24
   seeds:
@@ -152,12 +152,14 @@ alternative_hypotheses:
 falsifiability: If any ext_clearance level had produced a significant containment contrast (one-sided
   MWU p<0.05 with off/on ratio >1), the rescue hypothesis would hold. None did; the trend is monotonically
   against it.
-limitations: Only one clearance mechanism form was tested — a uniform per-tick first-order sink on free
-  extracellular Mtb (the expert-approved term); saturable, threshold, or spatially-targeted clearance
-  forms are untested and could behave differently. GranSim here is a clean-room reproduction (viva-gransim),
-  not the upstream engine; units are uncalibrated. The open question the capstone raised — what, if anything,
-  makes the distal signal→containment link significant in this reproduction — remains open; this study
-  shows that simply adding free-Mtb clearance is not the answer.
+limitations:
+- Only one clearance mechanism form was tested — a uniform per-tick first-order sink on free extracellular
+  Mtb (the expert-approved term); saturable, threshold, or spatially-targeted clearance forms are untested
+  and could behave differently.
+- GranSim here is a clean-room reproduction (viva-gransim), not the upstream engine; units are uncalibrated.
+- The capstone's open question — what, if anything, makes the distal signal→containment link significant
+  in this reproduction — remains open; this study shows that simply adding free-Mtb clearance is not the
+  answer.
 report:
   verdict: qualified
   confidence: medium

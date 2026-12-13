@@ -160,7 +160,7 @@ findings:
     across 24 seeds the final M1 fraction is 0.848±0.027 with NF-κB active versus 0.583±0.044 at rest,
     with no overlap between the arms (Mann-Whitney one-sided p<1e-6). This is the proximal half of Marino
     2015 Fig 7, and it reproduces robustly.'
-  status: interpreted
+  status: confirms
 - id: signal-to-outcome-suggestive
   summary: NF-κB shifts the granuloma strongly toward containment, but a heavy escape tail keeps the effect
     just shy of significance at n=24.
@@ -183,7 +183,7 @@ findings:
     a heavy tail of early stochastic escape (seeds reaching ~24–32k in both arms) inflates the rank test.
     The proximal half of Fig 7 (TNF-gated M1 polarization: 0.848±0.027 vs 0.583±0.044, p<1e-6) reproduces
     robustly; the distal signal→containment link is a strong but borderline trend here.'
-  status: interpreted
+  status: partial
 robustness:
   n_seeds: 24
   seeds:
@@ -232,14 +232,16 @@ alternative_hypotheses:
     ABM is to bias M1/M2; any outcome difference is therefore mediated by polarization.
 falsifiability: If M1 fraction did not separate between TNF-on and TNF-off, or if the bacterial-load distributions
   were indistinguishable, the multiscale coupling would not reproduce the Marino Fig 7 mechanism.
-limitations: GranSim here is a clean-room reproduction (viva-gransim), not the upstream engine; model
-  time is uncalibrated and bacterial units are dimensionless; the containment outcome is heavy-tailed
-  and the signal→containment effect stays just shy of significance (one-sided MWU p=0.059) even at n=24/arm
-  — the distal link is a strong directional trend, not an established significant effect. The follow-up
-  study macro-clearance-containment tested the obvious fix (a basal extracellular-clearance mechanism)
-  and refuted it: the clearance that removes the escape tail contains both arms, making containment
-  signal-independent — so the borderline p is an intrinsic escape-vs-signal coupling, not a cleanable
-  tail. A single grid size (30) and parameter point are shown.
+limitations:
+- GranSim here is a clean-room reproduction (viva-gransim), not the upstream engine; model time is uncalibrated
+  and bacterial units are dimensionless.
+- The containment outcome is heavy-tailed and the signal→containment effect stays just shy of significance
+  (one-sided MWU p=0.059) even at n=24/arm — the distal link is a strong directional trend, not an established
+  significant effect.
+- The follow-up study macro-clearance-containment tested a basal extracellular-clearance fix and refuted
+  it (clearance contains both arms, making containment signal-independent), so the borderline p is an
+  intrinsic escape-vs-signal coupling, not a cleanable tail.
+- A single grid size (30) and parameter point are shown.
 report:
   verdict: qualified
   confidence: medium

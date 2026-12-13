@@ -2,7 +2,7 @@ schema_version: 2
 name: repro-macrophage-polarization
 title: Reproducing Marino et al. 2015 — macrophage polarization drives granuloma outcome
 created: '2026-12-12'
-status: active
+status: running
 question: Can the central figures of Marino et al. (2015) — the granuloma polarization ratio R_GP dynamics
   separating contained vs. disseminating lesions (Fig 4, Fig 3), the NF-kB/STAT signal-activation-interval
   effect on outcome (Fig 7), and the spatial pSTAT1/pSTAT3 pattern vs. NHP (Fig 2) — be reproduced as
