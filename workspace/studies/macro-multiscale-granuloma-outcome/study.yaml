@@ -1,0 +1,213 @@
+schema_version: 4
+name: macro-multiscale-granuloma-outcome
+created: '2026-12-12'
+status: complete
+execution_status: completed
+phase: Decide
+baseline:
+- name: multiscale_granuloma
+  composite: viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma
+  params: {}
+variants:
+- name: tnf-off
+  description: 'TNF stimulus removed (TNF_R=0) — NF-κB stays at rest; negative control: the granuloma
+    should fail to contain the infection.'
+  params:
+    tnf: 0.0
+investigation: repro-macrophage-polarization
+title: NF-κB signal → granuloma outcome, across scales (Marino Fig 7)
+question: Does the molecular-scale NF-κB signal, coupled through macrophage polarization, determine granuloma
+  outcome — reproducing Marino 2015 Fig 7 as a multiscale statement where TNF-driven NF-κB activation
+  tips M1/M2 balance and thus containment vs dissemination?
+objective: Run the multiscale_granuloma composite (Lipniacki NF-κB via viva-tellurium → activation adapter
+  → GranSim granuloma ABM via viva-gransim) with TNF on vs off, and show that only the TNF-driven NF-κB
+  signal produces M1-dominant polarization and contains the infection, while its absence yields an M2-skewed,
+  disseminating lesion.
+readouts:
+- name: bacterial_load
+  store_path: bacterial_load
+  units: Mtb (model units)
+  description: Total Mtb, intra + extracellular — the outcome readout.
+- name: nfkb_activation
+  store_path: nfkb_activation
+  units: dimensionless 0..1
+  description: 'Adapter output: macrophage-activation signal from nuclear NF-κB.'
+- name: m1_fraction
+  store_path: m1_fraction
+  units: dimensionless 0..1
+  description: M1 / (M1+M2) among polarized macrophages.
+- name: granuloma_radius
+  store_path: granuloma_radius
+  units: compartments
+  description: Radial extent of infected/activated cells.
+conditions:
+  baseline:
+    composite: viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma
+    params:
+      tnf: 1.0
+  variants:
+  - name: tnf-off
+    diff_from_baseline: tnf=0.0 (no TNF → NF-κB stays at rest)
+  model_settings: []
+units_and_time:
+  tick: shared model-time units; NF-κB step 180, granuloma readout 360; a 21600-unit run (~60 granuloma
+    readouts). Uncalibrated to physical time.
+  quantities:
+    bacterial_load: Mtb model units
+    nfkb_activation: dimensionless 0..1
+    m1_fraction: dimensionless
+    granuloma_radius: lattice compartments
+pipeline_gate:
+  prerequisites:
+  - study: macro-nfkb-signal-interval
+    condition: tests-passed
+    relation: builds-on
+  gate_evaluator:
+    result: not_started
+    blocked_by: []
+    evaluated_by: code
+    diverges_from_authored: false
+runs:
+- name: viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma__1797129062__1209db
+  status: completed
+  timestamp: 1797129065.3659189
+  emitter:
+    kind: xarray
+    store: /Users/eranagmon/code/viva-tb-multiscale/workspace/studies/macro-multiscale-granuloma-outcome/runs.viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma__1797129062__1209db.zarr
+  env_id: 47260743b1e3e9ec
+  variant: multiscale_granuloma
+  generations: 1
+  sim_minutes: 360
+  n_readouts: 4
+  params: '{}'
+  computed_outcomes:
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-13T02:31:05.737313+00:00'
+      inputs_hash: a52567131120e071
+      store: resolved
+  provenance:
+    params:
+      n_steps:
+        value: 21600
+        source: resolved
+    params_captured_at: '2026-12-12'
+    params_source: dashboard-runner
+- name: viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma__1797129065__a02fbd
+  status: completed
+  timestamp: 1797129068.310714
+  emitter:
+    kind: xarray
+    store: /Users/eranagmon/code/viva-tb-multiscale/workspace/studies/macro-multiscale-granuloma-outcome/runs.viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma__1797129065__a02fbd.zarr
+  env_id: 47260743b1e3e9ec
+  variant: tnf-off
+  generations: 1
+  sim_minutes: 360
+  n_readouts: 4
+  params: '{"tnf": 0.0}'
+  computed_outcomes:
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-13T02:31:08.713772+00:00'
+      inputs_hash: b59ee39b4b474c16
+      store: resolved
+  provenance:
+    params:
+      tnf:
+        value: 0.0
+        source: override
+    params_captured_at: '2026-12-12'
+    params_source: dashboard-runner
+simulation_set:
+- name: macro-multiscale-granuloma-outcome-baseline
+  kind: single
+  base_model: viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma
+  is_baseline: true
+  status: ran
+  params:
+    tnf: 1.0
+  metrics: &id001
+  - bacterial_load
+  - nfkb_activation
+  - m1_fraction
+  - granuloma_radius
+- name: tnf-off
+  kind: single
+  base_model: viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma
+  status: ran
+  metrics: *id001
+claim: Coupled across scales (Lipniacki NF-κB → activation adapter → GranSim ABM), the molecular NF-κB
+  signal robustly controls macrophage M1/M2 polarization — the proximal mechanism of Marino 2015 Fig 7
+  — and shifts the granuloma toward containment; the downstream signal→containment effect is suggestive
+  (median bacterial load ~16× lower under TNF) but stochastic and not significant at n=10.
+findings:
+- id: nfkb-controls-polarization-multiscale
+  summary: The molecular NF-κB signal robustly determines macrophage M1/M2 polarization at the granuloma
+    scale.
+  tier: mechanism
+  mechanism_origin: engineered
+  evidence:
+    observed: Across 10 seeds, final M1 fraction is 0.843±0.023 with TNF (NF-κB active) vs 0.585±0.051
+      without (NF-κB at rest) — no overlap between arms, Mann-Whitney one-sided p=0.00009. The only difference
+      between arms is the TNF stimulus to the Lipniacki NF-κB model, which reaches the granuloma solely
+      through the nfkb_activation coupling port.
+  expected:
+    cites:
+    - marino2015macrophage
+- id: signal-to-outcome-suggestive
+  summary: NF-κB shifts the granuloma toward containment, but the outcome effect is stochastic and not
+    significant at n=10.
+  tier: interpretation
+  mechanism_origin: emergent
+  evidence:
+    observed: 'Peak bacterial load median 60 (TNF-on) vs 945 (TNF-off), a 15.8× shift toward containment,
+      but Mann-Whitney one-sided p=0.11 — not significant: occasional early extracellular escape overwhelms
+      even a well-polarized (M1-dominant) response in some seeds. The proximal mechanism (polarization)
+      is robust; the distal Fig-7 claim (signal→outcome) is reproduced only as a trend here.'
+  expected:
+    cites:
+    - marino2015macrophage
+robustness:
+  n_seeds: 10
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  ensemble_statistic: Mann-Whitney U
+  artifact: ensemble.json
+  note: Gated on the ensemble, not a flagship seed; the dashboard canonical runs (seed 1) are illustrative
+    single examples.
+controls:
+  negative: tnf-off variant — identical ABM, NF-κB held at rest; should fail to polarize M1 / fail to
+    contain.
+  positive: tnf-on baseline — NF-κB active.
+alternative_hypotheses:
+- hypothesis: The M1/M2 separation is a trivial echo of the activation input, not a granuloma-scale effect.
+  excluded_by: Both arms run the identical GranSim ABM; only the upstream NF-κB input differs, and it
+    acts solely through the polarization port — so the separation IS the granuloma-scale response to the
+    molecular signal.
+- hypothesis: The outcome shift is driven by something other than polarization.
+  excluded_by: The only quantity differing between arms is nfkb_activation, whose single effect in the
+    ABM is to bias M1/M2; any outcome difference is therefore mediated by polarization.
+falsifiability: If M1 fraction did not separate between TNF-on and TNF-off, or if the bacterial-load distributions
+  were indistinguishable, the multiscale coupling would not reproduce the Marino Fig 7 mechanism.
+limitations: GranSim here is a clean-room reproduction (viva-gransim), not the upstream engine; model
+  time is uncalibrated and bacterial units are dimensionless; the outcome is stochastic and the signal→containment
+  effect is not significant at n=10 (a larger ensemble or a refined extracellular-clearance mechanism
+  may be needed); a single grid size (30) and parameter point are shown.
+report:
+  verdict: qualified
+  confidence: medium
+  evidence_quality: literature-matched
+  caveat: Proximal mechanism (NF-κB→polarization) robust; distal signal→containment only a non-significant
+    trend at n=10.
+  main_insight: Across scales, the molecular NF-κB signal robustly sets macrophage polarization; its translation
+    to granuloma containment is a stochastic trend in this reproduction.
+verdict: qualified

@@ -3,11 +3,24 @@ name: repro-macrophage-polarization
 title: Reproducing Marino et al. 2015 — macrophage polarization drives granuloma outcome
 created: '2026-12-12'
 status: active
-question: Can the central figures of Marino et al. (2015) — the granuloma polarization ratio R_GP dynamics separating contained vs. disseminating lesions (Fig 4, Fig 3), the NF-kB/STAT signal-activation-interval effect on outcome (Fig 7), and the spatial pSTAT1/pSTAT3 pattern vs. NHP (Fig 2) — be reproduced as a viva composite reusing existing simulators plus a lattice-ABM module?
-hypothesis: Composing viva-multiscale-nfkb (NF-kB/STAT signaling), viva-tellurium (TNF/IL-10 receptor ODEs), and viva-fipy (cytokine diffusion) over a GranSim-style lattice ABM reproduces the polarization-ratio dynamics and the signal-interval -> outcome relationship.
-lead: Marino et al. showed that whether a TB granuloma contains or disseminates infection tracks a macrophage polarization ratio set by competing NF-kB/STAT1 (pro-inflammatory) and STAT3 (anti-inflammatory) signaling. This investigation rebuilds that GranSim model as a composite, reusing the NF-kB signaling and cytokine layers from the catalog and supplying the lattice ABM as a new module.
-biological_story: 'Inside a forming granuloma each macrophage integrates TNF and IL-10 signals through NF-kB, STAT1, and STAT3 modules; the balance sets a per-cell polarization ratio, and the lesion-wide average of that ratio predicts whether bacteria are contained or spread. Timing matters: the interval between signaling activation events, not just its strength, separates good from bad outcomes.'
-description: 'Figure-reproduction investigation for `marino2015macrophage`. Goal: rebuild the original model as a process-bigraph composite that **reuses existing viva- simulators** for each formalism, then reproduce the paper''s central figures.
+question: Can the central figures of Marino et al. (2015) — the granuloma polarization ratio R_GP dynamics
+  separating contained vs. disseminating lesions (Fig 4, Fig 3), the NF-kB/STAT signal-activation-interval
+  effect on outcome (Fig 7), and the spatial pSTAT1/pSTAT3 pattern vs. NHP (Fig 2) — be reproduced as
+  a viva composite reusing existing simulators plus a lattice-ABM module?
+hypothesis: Composing viva-multiscale-nfkb (NF-kB/STAT signaling), viva-tellurium (TNF/IL-10 receptor
+  ODEs), and viva-fipy (cytokine diffusion) over a GranSim-style lattice ABM reproduces the polarization-ratio
+  dynamics and the signal-interval -> outcome relationship.
+lead: Marino et al. showed that whether a TB granuloma contains or disseminates infection tracks a macrophage
+  polarization ratio set by competing NF-kB/STAT1 (pro-inflammatory) and STAT3 (anti-inflammatory) signaling.
+  This investigation rebuilds that GranSim model as a composite, reusing the NF-kB signaling and cytokine
+  layers from the catalog and supplying the lattice ABM as a new module.
+biological_story: 'Inside a forming granuloma each macrophage integrates TNF and IL-10 signals through
+  NF-kB, STAT1, and STAT3 modules; the balance sets a per-cell polarization ratio, and the lesion-wide
+  average of that ratio predicts whether bacteria are contained or spread. Timing matters: the interval
+  between signaling activation events, not just its strength, separates good from bad outcomes.'
+description: 'Figure-reproduction investigation for `marino2015macrophage`. Goal: rebuild the original
+  model as a process-bigraph composite that **reuses existing viva- simulators** for each formalism, then
+  reproduce the paper''s central figures.
 
 
   ## Reuse mapping
@@ -17,44 +30,59 @@ description: 'Figure-reproduction investigation for `marino2015macrophage`. Goal
 
   |---|---|---|
 
-  | NF-kB + STAT1/STAT3 signaling modules | `viva-multiscale-nfkb` | Purpose-built multiscale NF-kB module — strongest match for the signaling core. |
+  | NF-kB + STAT1/STAT3 signaling modules | `viva-multiscale-nfkb` | Purpose-built multiscale NF-kB module
+  — strongest match for the signaling core. |
 
-  | Intracellular TNF / IL-10 receptor-binding ODEs | `viva-tellurium` | Per-cell receptor-ligand ODEs; viva-copasi as alternative. |
+  | Intracellular TNF / IL-10 receptor-binding ODEs | `viva-tellurium` | Per-cell receptor-ligand ODEs;
+  viva-copasi as alternative. |
 
-  | Secreted cytokine/chemokine reaction-diffusion on the grid | `viva-fipy` | Finite-difference diffusion; viva-reaction-transport as alternative. |
+  | Secreted cytokine/chemokine reaction-diffusion on the grid | `viva-fipy` | Finite-difference diffusion;
+  viva-reaction-transport as alternative. |
 
 
-  **New module needed:** GranSim-style **host-immunity lattice ABM** (100x100 grid, 20um microcompartments, macrophage states M0/M1/M2/M1M2 + T cells, chemotaxis). No catalog simulator reproduces GranSim; recommended path is to wrap the Kirschner-lab GranSim C++ engine as `viva-gransim` rather than approximate with viva-cpm/viva-artistoo (Potts != microcompartment agents).
+  **New module needed:** GranSim-style **host-immunity lattice ABM** (100x100 grid, 20um microcompartments,
+  macrophage states M0/M1/M2/M1M2 + T cells, chemotaxis). No catalog simulator reproduces GranSim; recommended
+  path is to wrap the Kirschner-lab GranSim C++ engine as `viva-gransim` rather than approximate with
+  viva-cpm/viva-artistoo (Potts != microcompartment agents).
 
 
   ## Figure-reproduction studies
 
 
-  - **`macro-fig4-polarization-ratio`** — Fig 4/3 — polarization ratio dynamics vs outcome (Fig 4 (+ Fig 3))
+  - **`macro-fig4-polarization-ratio`** — Fig 4/3 — polarization ratio dynamics vs outcome (Fig 4 (+ Fig
+  3))
 
   - **`macro-fig7-nfkb-signal-interval`** — Fig 7 — NF-kB signal activation interval -> outcome (Fig 7)
 
   - **`macro-fig2-spatial-validation`** — Fig 2 — spatial polarization vs NHP (Fig 2)
 
 
-  Status: **design stage** — paper registered as a Resource; no composite built or run yet. See `workspace/notes/reuse-and-new-modules.md`. Build each study via /model-build.
+  Status: **design stage** — paper registered as a Resource; no composite built or run yet. See `workspace/notes/reuse-and-new-modules.md`.
+  Build each study via /model-build.
 
   '
 studies:
 - macro-nfkb-signal-interval
+- macro-multiscale-granuloma-outcome
 executive:
-  what_is_this: 'A figure-reproduction investigation: rebuild the model of marino2015macrophage as a process-bigraph composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
+  what_is_this: 'A figure-reproduction investigation: rebuild the model of marino2015macrophage as a process-bigraph
+    composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
   verdict: Reproduction scaffolded; paper registered as a Resource; no composite built or run yet.
   verdict_status: in-progress
   decisions_needed:
-  - GranSim-style **host-immunity lattice ABM** (100x100 grid, 20um microcompartments, macrophage states M0/M1/M2/M1M2 + T cells, chemotaxis). No catalog simulator reproduces GranSim; recommended path is to wrap the Kirschner-lab GranSim C++ engine as `viva-gransim` rather than approximate with viva-cpm/viva-artistoo (Potts != microcompartment agents).
+  - GranSim-style **host-immunity lattice ABM** (100x100 grid, 20um microcompartments, macrophage states
+    M0/M1/M2/M1M2 + T cells, chemotaxis). No catalog simulator reproduces GranSim; recommended path is
+    to wrap the Kirschner-lab GranSim C++ engine as `viva-gransim` rather than approximate with viva-cpm/viva-artistoo
+    (Potts != microcompartment agents).
   computed_verdict_status: in-progress
   computed_acceptance:
     criteria: []
     unmet: []
     diverges_from_authored: false
 scientific_argument:
-  main_claim: Macrophage polarization ratio dynamics and the signal-interval -> outcome effect of Marino et al. can be reproduced by a viva composite reusing viva-multiscale-nfkb + viva-tellurium + viva-fipy over a GranSim lattice ABM.
+  main_claim: Macrophage polarization ratio dynamics and the signal-interval -> outcome effect of Marino
+    et al. can be reproduced by a viva composite reusing viva-multiscale-nfkb + viva-tellurium + viva-fipy
+    over a GranSim lattice ABM.
   evidence_for: []
   evidence_against: []
   key_figures:
@@ -88,7 +116,7 @@ decision_log:
   input_hashes: []
   target: gr-c952e9ff2f
   consequence: generation:interpret_finding
-  rationale: "interpret_finding -> error: no study.yaml for 'repro-macrophage-polarization'"
+  rationale: 'interpret_finding -> error: no study.yaml for ''repro-macrophage-polarization'''
   result: error
   at: '2026-12-13T00:07:00+00:00'
 - policy_version: '1'
