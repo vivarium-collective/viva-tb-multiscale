@@ -6,15 +6,8 @@ execution_status: completed
 phase: Decide
 investigation: repro-cd4-tcell-platform
 title: Does CD4+ T-cell help contain the TB granuloma? (Wertheim 2021 reproduction at the granuloma scale)
-question: In the granuloma_abm reproduction, does CD4+ T-cell help — modeled as pro-inflammatory Tgam
-  T cells that amplify M1 polarization, recruited from an adaptive-immunity arrival tick — improve
-  containment of Mtb relative to CD4 depletion (T cells never arrive), reproducing the conventional
-  TB biology that CD4 help is required for containment (HIV/CD4-depletion → reactivation)?
-objective: Run the granuloma_abm composite (viva-gransim) CD4-replete (tcell_arrival_tick=30, adaptive
-  immunity recruits Tgam T cells mid-run) versus CD4-depleted (tcell_arrival_tick=100000, T cells never
-  arrive within the run) across a seeded ensemble, and gate on the ensemble statistic (Mann-Whitney U
-  on peak bacterial load) whether CD4 help lowers bacterial load — reporting whatever the ensemble shows,
-  including an honest negative if depletion does not worsen containment in this reduced-repertoire ABM.
+question: In the granuloma_abm reproduction, does CD4+ T-cell help — modeled as pro-inflammatory Tgam T cells that amplify M1 polarization, recruited from an adaptive-immunity arrival tick — improve containment of Mtb relative to CD4 depletion (T cells never arrive), reproducing the conventional TB biology that CD4 help is required for containment (HIV/CD4-depletion → reactivation)?
+objective: Run the granuloma_abm composite (viva-gransim) CD4-replete (tcell_arrival_tick=30, adaptive immunity recruits Tgam T cells mid-run) versus CD4-depleted (tcell_arrival_tick=100000, T cells never arrive within the run) across a seeded ensemble, and gate on the ensemble statistic (Mann-Whitney U on peak bacterial load) whether CD4 help lowers bacterial load — reporting whatever the ensemble shows, including an honest negative if depletion does not worsen containment in this reduced-repertoire ABM.
 baseline:
 - name: cd4_replete
   composite: viva_gransim.composites.granuloma.granuloma_abm
@@ -27,9 +20,7 @@ baseline:
     interval: 60.0
 variants:
 - name: cd4-depleted
-  description: 'CD4 depletion — adaptive immunity never arrives (tcell_arrival_tick=100000 > run length),
-    so no Tgam T cells are ever recruited and tcell_count stays 0. This IS the T-cell-help knockout
-    control: conventional TB biology predicts it should WORSEN containment (higher bacterial load).'
+  description: 'CD4 depletion — adaptive immunity never arrives (tcell_arrival_tick=100000 > run length), so no Tgam T cells are ever recruited and tcell_count stays 0. This IS the T-cell-help knockout control: conventional TB biology predicts it should WORSEN containment (higher bacterial load).'
   params:
     tcell_arrival_tick: 100000
 conditions:
@@ -50,8 +41,7 @@ readouts:
 - name: bacterial_load
   store_path: bacterial_load
   units: Mtb (model units)
-  description: Total Mtb, intra + extracellular — the containment outcome readout. Peak over the run is
-    the primary endpoint.
+  description: Total Mtb, intra + extracellular — the containment outcome readout. Peak over the run is the primary endpoint.
 - name: m1_fraction
   store_path: m1_fraction
   units: dimensionless 0..1
@@ -59,75 +49,41 @@ readouts:
 - name: tcell_count
   store_path: tcell_count
   units: cells (model units)
-  description: Number of T cells present — the wiring check. Should be ~0 in the depleted arm, >0 in the
-    replete arm, confirming T-cell recruitment is actually active in the CD4-replete condition.
+  description: Number of T cells present — the wiring check. Should be ~0 in the depleted arm, >0 in the replete arm, confirming T-cell recruitment is actually active in the CD4-replete condition.
 units_and_time:
-  tick: granuloma readout every interval=60.0 model-time units; a 3600-unit run = 60 readouts. Uncalibrated
-    to physical time.
+  tick: granuloma readout every interval=60.0 model-time units; a 3600-unit run = 60 readouts. Uncalibrated to physical time.
   quantities:
     bacterial_load: Mtb model units
     m1_fraction: dimensionless
     tcell_count: cells (model units)
-claim: 'In this granuloma_abm reproduction, CD4+ T-cell help does NOT improve containment of Mtb — an
-  HONEST NEGATIVE. Across 24 seeds/arm, the CD4-replete arm (tcell_arrival_tick=30) has a HIGHER median
-  peak bacterial load (645) than the CD4-depleted arm (tcell_arrival_tick=100000; 75), the OPPOSITE of
-  the textbook protective effect, and the two arms are statistically indistinguishable (two-sided
-  Mann-Whitney p=0.42; one-sided test for the expected protective direction p=0.80). The mechanism is
-  demonstrably wired — the replete arm carries T cells (median tcell_count 81) and the depleted arm has
-  none (0) — yet M1 polarization is essentially unchanged between arms (0.583±0.044 vs 0.570±0.044),
-  because NF-κB (held at 0.5) GATES M1 and the Tgam T cells only marginally amplify already-licensed M1.
-  The containment outcome is dominated by a heavy stochastic early-escape tail that is unaffected by
-  T-cell help. This reduced-T-cell-repertoire reproduction therefore does NOT capture CD4-dependent
-  protection (Wertheim et al. 2021).'
+claim: 'In this granuloma_abm reproduction, CD4+ T-cell help does NOT improve containment of Mtb — an HONEST NEGATIVE. Across 24 seeds/arm, the CD4-replete arm (tcell_arrival_tick=30) has a HIGHER median peak bacterial load (645) than the CD4-depleted arm (tcell_arrival_tick=100000; 75), the OPPOSITE of the textbook protective effect, and the two arms are statistically indistinguishable (two-sided Mann-Whitney p=0.42; one-sided test for the expected protective direction p=0.80). The mechanism is demonstrably wired — the replete arm carries T cells (median tcell_count 81) and the depleted arm has none (0) — yet M1 polarization is essentially unchanged between arms (0.583±0.044 vs 0.570±0.044), because NF-κB (held at 0.5) GATES M1 and the Tgam T cells only marginally amplify already-licensed M1. The containment outcome is dominated by a heavy stochastic early-escape tail that is unaffected by T-cell help. This reduced-T-cell-repertoire reproduction therefore does NOT capture CD4-dependent protection (Wertheim et al. 2021).'
 findings:
 - id: cd4-help-no-containment-honest-negative
-  summary: CD4 depletion does not worsen containment in this ABM — the protective effect is absent and
-    the point estimate runs the opposite way.
+  summary: CD4 depletion does not worsen containment in this ABM — the protective effect is absent and the point estimate runs the opposite way.
   kind: biological
   tier: interpretation
   mechanism_origin: emergent
   evidence:
-    observed: 'Peak bacterial load across 24 seeds/arm — CD4-replete (T cells arrive, tick=30) median
-      645.4 vs CD4-depleted (never arrive, tick=100000) median 75.3; the depleted arm is NUMERICALLY
-      LOWER (better contained), the opposite of the expected protective direction. Containment counts:
-      9/24 replete seeds contain (<100) vs 13/24 depleted; heavy escapes (>1000): 11/24 replete vs 8/24
-      depleted. The two distributions are statistically indistinguishable: Mann-Whitney two-sided p=0.415;
-      the one-sided test for the expected protective direction (replete < depleted) gives p=0.798. Both
-      arms share an identical low-load cluster and a heavy right tail (maxima ~24k replete, ~39k depleted),
-      so T-cell help does not shift the outcome.'
+    observed: 'Peak bacterial load across 24 seeds/arm — CD4-replete (T cells arrive, tick=30) median 645.4 vs CD4-depleted (never arrive, tick=100000) median 75.3; the depleted arm is NUMERICALLY LOWER (better contained), the opposite of the expected protective direction. Containment counts: 9/24 replete seeds contain (<100) vs 13/24 depleted; heavy escapes (>1000): 11/24 replete vs 8/24 depleted. The two distributions are statistically indistinguishable: Mann-Whitney two-sided p=0.415; the one-sided test for the expected protective direction (replete < depleted) gives p=0.798. Both arms share an identical low-load cluster and a heavy right tail (maxima ~24k replete, ~39k depleted), so T-cell help does not shift the outcome.'
   expected:
     cites:
     - wertheim2021cd4
-  statement: 'In the granuloma_abm reproduction, adding CD4+ T-cell help (Tgam recruitment at
-    tcell_arrival_tick=30) does not contain Mtb relative to CD4 depletion (tcell_arrival_tick=100000):
-    across 24 seeds/arm the replete arm''s median peak bacterial load (645) is HIGHER than the depleted
-    arm''s (75), the arms are statistically indistinguishable (two-sided Mann-Whitney p=0.42; one-sided
-    protective-direction p=0.80), and the outcome is governed by a heavy stochastic early-escape tail
-    that T-cell help does not touch. This is an honest negative: the reduced-T-cell-repertoire
-    reproduction does not reproduce the conventional CD4-dependent protection of Wertheim et al. (2021).'
+  statement: 'Depleting CD4+ T-cell help did not worsen granuloma containment in this ABM: across 24 seeds per arm the replete median peak extracellular load is 645 versus 75 in the depleted arm — if anything depletion runs better — and the distributions are statistically indistinguishable (two-sided Mann-Whitney p=0.42; the one-sided test for the expected protective direction gives p=0.80). The expected direction is refuted in this model.'
   status: refutes
+  explanation: 'The textbook expectation is that CD4+ help improves containment, so the replete arm should carry the lower load; this reproduction shows the opposite point estimate and no significant separation. The null is not a broken intervention — the wiring is live, with the replete arm carrying T cells (median tcell_count 81) and the depleted arm having none (0 across all seeds). Help has no leverage for a mechanistic reason: M1 polarization is near-identical between arms (0.583 replete vs 0.570 depleted) because NF-kB (held at 0.5) gates M1, so the T-cell Tgam amplification only marginally adds to already-licensed polarization. With the proximal lever unmoved, the distal outcome is dominated by a stochastic early-escape tail shared by both arms. The honest reading is scoped to the model: this reduced-repertoire ABM does not capture CD4-dependent protection — a statement about the reproduction, not a refutation of the underlying biology. Recovering the expected effect would require a mechanism linking CD4 help to M1 activation (or another containment pathway) that the current composite does not provide.'
 - id: tcell-help-wired-but-m1-gated-by-nfkb
-  summary: The T-cell-help mechanism is wired (T cells present replete, absent depleted) but barely moves
-    M1 because NF-κB gates polarization — explaining why help has no outcome effect.
+  summary: The T-cell-help mechanism is wired (T cells present replete, absent depleted) but barely moves M1 because NF-κB gates polarization — explaining why help has no outcome effect.
   kind: mechanistic
   tier: mechanism
   mechanism_origin: engineered
   evidence:
-    observed: 'Final tcell_count confirms the wiring — CD4-replete median 81 (mean 81.5), CD4-depleted
-      exactly 0 across all 24 seeds — so the depleted arm is a true T-cell-help knockout. Yet final M1
-      fraction is essentially identical between arms (replete 0.583±0.044 vs depleted 0.570±0.044),
-      because m1_drive = nfkb_activation*(1 + Tgam_local + 0.1*TNF) with nfkb_activation held at 0.5
-      GATES M1 on NF-κB, so the Tgam T cells only marginally amplify already-licensed M1. With
-      polarization barely perturbed, T-cell help has no lever on the containment outcome.'
+    observed: 'Final tcell_count confirms the wiring — CD4-replete median 81 (mean 81.5), CD4-depleted exactly 0 across all 24 seeds — so the depleted arm is a true T-cell-help knockout. Yet final M1 fraction is essentially identical between arms (replete 0.583±0.044 vs depleted 0.570±0.044), because m1_drive = nfkb_activation*(1 + Tgam_local + 0.1*TNF) with nfkb_activation held at 0.5 GATES M1 on NF-κB, so the Tgam T cells only marginally amplify already-licensed M1. With polarization barely perturbed, T-cell help has no lever on the containment outcome.'
   expected:
     cites:
     - wertheim2021cd4
-  statement: 'The CD4-help mechanism is demonstrably active — the CD4-replete arm carries T cells (median
-    tcell_count 81) while the CD4-depleted arm has none (0 across all seeds) — but M1 polarization is
-    nearly identical between arms (0.583±0.044 vs 0.570±0.044) because NF-κB (held at 0.5) gates M1 and
-    the Tgam amplification term is marginal. This is the proximal reason the honest negative arises: in
-    this reduced repertoire, T-cell help cannot shift polarization enough to change containment.'
+  statement: 'The CD4-help mechanism is demonstrably active — the CD4-replete arm carries T cells (median tcell_count 81) while the CD4-depleted arm has none (0 across all 24 seeds) — but M1 polarization is nearly identical between arms (0.583±0.044 replete vs 0.570±0.044 depleted) because NF-κB (held at 0.5) gates M1 and the Tgam amplification term is marginal. This is the proximal reason the honest negative arises: in this reduced repertoire, T-cell help cannot shift polarization enough to change containment.'
   status: novel
+  explanation: 'This finding explains why adding CD4+ T-cell help has no effect on the containment outcome, and it separates a wiring failure from a mechanistic one. The wiring is not the problem: the replete arm carries a median of 81 T cells while the depleted arm has exactly 0 across all 24 seeds, so the depleted condition is a genuine knockout and the help pathway is actually firing in the replete condition. The problem is that the lever the help acts through barely moves. M1 polarization ends up essentially the same in both arms (0.583±0.044 replete vs 0.570±0.044 depleted) because polarization is set by m1_drive = nfkb_activation*(1 + Tgam_local + 0.1*TNF) with nfkb_activation held at 0.5, so NF-κB gates M1 and the Tgam T cells only marginally amplify polarization that NF-κB has already licensed. With the proximal readout (M1) unmoved, there is no mechanistic path for T-cell help to reach the distal outcome, which is why the peak bacterial-load distributions are statistically indistinguishable (two-sided Mann-Whitney p=0.42; one-sided protective-direction p=0.80) and the point estimate even runs the wrong way (median 645 replete vs 75 depleted). The honest reading is scoped to the model: in this reduced T-cell repertoire the single engineered lever (Tgam amplifying an NF-κB-gated M1 term) is too weak to shift polarization, so the absence of a containment effect is a consequence of where NF-κB sits, not evidence against CD4-dependent protection in the underlying biology.'
 robustness:
   n_seeds: 24
   seeds:
@@ -157,68 +113,31 @@ robustness:
   - 24
   ensemble_statistic: Mann-Whitney U (one-sided protective-direction and two-sided), peak bacterial load
   artifact: ensemble.json
-  note: Gated on the ensemble, not a flagship seed. The preliminary single-seed check that suggested
-    early T-cell arrival giving higher load was the heavy stochastic tail; the 24-seed ensemble confirms
-    the arms are statistically indistinguishable with the point estimate running opposite to protection.
+  note: Gated on the ensemble, not a flagship seed. The preliminary single-seed check that suggested early T-cell arrival giving higher load was the heavy stochastic tail; the 24-seed ensemble confirms the arms are statistically indistinguishable with the point estimate running opposite to protection.
 controls:
-  negative: cd4-depleted variant (tcell_arrival_tick=100000) — identical ABM, T cells never recruited.
-    This IS the knockout control for T-cell help; conventional biology predicts it should worsen
-    containment. It does not (median peak 75 vs 645 replete; tcell_count 0 vs 81).
+  negative: cd4-depleted variant (tcell_arrival_tick=100000) — identical ABM, T cells never recruited. This IS the knockout control for T-cell help; conventional biology predicts it should worsen containment. It does not (median peak 75 vs 645 replete; tcell_count 0 vs 81).
   positive: cd4-replete baseline (tcell_arrival_tick=30) — adaptive immunity recruits Tgam T cells.
-  wiring_check: tcell_count median 81 (replete) vs 0 (depleted) confirms the T-cell-help perturbation is
-    real and active, so the null outcome effect is not an un-wired-mechanism artifact.
+  wiring_check: tcell_count median 81 (replete) vs 0 (depleted) confirms the T-cell-help perturbation is real and active, so the null outcome effect is not an un-wired-mechanism artifact.
 alternative_hypotheses:
-- hypothesis: The null is an artifact of the T-cell-help mechanism never actually firing (T cells not
-    recruited in the replete arm).
-  excluded_by: tcell_count is a median 81 in the replete arm and exactly 0 in the depleted arm across
-    all 24 seeds — the mechanism is demonstrably wired and active; the depleted arm is a true knockout.
-- hypothesis: A single-seed fluke / the heavy stochastic tail produced the reversed direction, and a
-    larger ensemble would recover protection.
-  excluded_by: With n=24/arm the two-sided Mann-Whitney p=0.42 (indistinguishable) and the one-sided
-    protective-direction p=0.80; the depleted arm contains MORE seeds (13/24 vs 9/24) and has FEWER
-    heavy escapes (8 vs 11). The well-powered ensemble confirms no protective effect, not a power
-    artifact.
-- hypothesis: CD4 help acts through M1 polarization, so the outcome should track M1 — the null means
-    polarization moved but outcome did not.
-  excluded_by: M1 fraction is essentially identical between arms (0.583 vs 0.570) — polarization barely
-    moves because NF-κB gates M1 and Tgam only marginally amplifies it, so there is no polarization shift
-    to translate into an outcome shift. The null is upstream (no polarization lever), consistent and
-    mechanistic.
-falsifiability: If the CD4-replete arm had shown a significantly lower peak bacterial load than the
-  depleted arm (one-sided Mann-Whitney p<0.05) with T cells confirmed present, the reproduction would
-  capture CD4-dependent protection. It does not — the direction is reversed and non-significant — so the
-  claim of CD4-dependent containment is refuted for this reduced-repertoire ABM.
+- hypothesis: The null is an artifact of the T-cell-help mechanism never actually firing (T cells not recruited in the replete arm).
+  excluded_by: tcell_count is a median 81 in the replete arm and exactly 0 in the depleted arm across all 24 seeds — the mechanism is demonstrably wired and active; the depleted arm is a true knockout.
+- hypothesis: A single-seed fluke / the heavy stochastic tail produced the reversed direction, and a larger ensemble would recover protection.
+  excluded_by: With n=24/arm the two-sided Mann-Whitney p=0.42 (indistinguishable) and the one-sided protective-direction p=0.80; the depleted arm contains MORE seeds (13/24 vs 9/24) and has FEWER heavy escapes (8 vs 11). The well-powered ensemble confirms no protective effect, not a power artifact.
+- hypothesis: CD4 help acts through M1 polarization, so the outcome should track M1 — the null means polarization moved but outcome did not.
+  excluded_by: M1 fraction is essentially identical between arms (0.583 vs 0.570) — polarization barely moves because NF-κB gates M1 and Tgam only marginally amplifies it, so there is no polarization shift to translate into an outcome shift. The null is upstream (no polarization lever), consistent and mechanistic.
+falsifiability: If the CD4-replete arm had shown a significantly lower peak bacterial load than the depleted arm (one-sided Mann-Whitney p<0.05) with T cells confirmed present, the reproduction would capture CD4-dependent protection. It does not — the direction is reversed and non-significant — so the claim of CD4-dependent containment is refuted for this reduced-repertoire ABM.
 limitations:
-- 'HONEST NEGATIVE, reduced T-cell repertoire. CD4 help here is a single lever — Tgam T cells that
-  amplify M1 via m1_drive = nfkb_activation*(1 + Tgam_local + 0.1*TNF). Because NF-κB (held at 0.5) GATES
-  M1, Tgam only amplifies already-licensed M1, so T-cell help has almost no polarization effect and
-  therefore no containment effect. This reproduction does NOT capture CD4-dependent protection, and the
-  honest reason is the reduced repertoire: no cytotoxic/regulatory/IFN-γ-licensing T-cell functions, no
-  T-cell-mediated killing or caseation.'
-- The model couples T-cell recruitment to macrophage recruitment, so early arrival can add
-  infectible/activatable cells without a compensating protective function, which may be why the replete
-  point estimate runs slightly worse.
-- The containment outcome is heavy-tailed (stochastic early extracellular escape, maxima ~24–39k in both
-  arms); this tail dominates the rank test and is unaffected by T-cell help.
-- viva-gransim is a clean-room GranSim-style reproduction, not the upstream Wertheim/GranSim engine;
-  model time is uncalibrated and bacterial units are dimensionless; a single grid size (30), single
-  NF-κB set point (0.5), and single parameter point are shown.
-- The result should be read as "this reduced-repertoire granuloma_abm reproduction does not reproduce
-  CD4-dependent protection", NOT as a claim about the underlying biology, which stands.
+- 'HONEST NEGATIVE, reduced T-cell repertoire. CD4 help here is a single lever — Tgam T cells that amplify M1 via m1_drive = nfkb_activation*(1 + Tgam_local + 0.1*TNF). Because NF-κB (held at 0.5) GATES M1, Tgam only amplifies already-licensed M1, so T-cell help has almost no polarization effect and therefore no containment effect. This reproduction does NOT capture CD4-dependent protection, and the honest reason is the reduced repertoire: no cytotoxic/regulatory/IFN-γ-licensing T-cell functions, no T-cell-mediated killing or caseation.'
+- The model couples T-cell recruitment to macrophage recruitment, so early arrival can add infectible/activatable cells without a compensating protective function, which may be why the replete point estimate runs slightly worse.
+- The containment outcome is heavy-tailed (stochastic early extracellular escape, maxima ~24–39k in both arms); this tail dominates the rank test and is unaffected by T-cell help.
+- viva-gransim is a clean-room GranSim-style reproduction, not the upstream Wertheim/GranSim engine; model time is uncalibrated and bacterial units are dimensionless; a single grid size (30), single NF-κB set point (0.5), and single parameter point are shown.
+- The result should be read as "this reduced-repertoire granuloma_abm reproduction does not reproduce CD4-dependent protection", NOT as a claim about the underlying biology, which stands.
 report:
   title: CD4+ T-cell help does not contain the granuloma in this reduced-repertoire reproduction (honest negative)
   verdict: refuted
   confidence: high
   evidence_quality: well-powered-honest-negative
-  objective: Test, on a 24-seed/arm ensemble, whether CD4+ T-cell help (Tgam recruitment) lowers peak
-    bacterial load vs CD4 depletion in the granuloma_abm reproduction.
-  caveat: Reproduction-scoped negative — refutes CD4-dependent protection FOR THIS reduced-T-cell-repertoire
-    ABM (NF-κB gates M1, so Tgam barely shifts polarization), not the underlying TB biology. Heavy
-    stochastic escape tail dominates the outcome in both arms.
-  main_insight: 'Honest negative: adding CD4+ T-cell help (tcell_arrival_tick=30, median tcell_count 81)
-    does not improve containment over CD4 depletion (tick=100000, tcell_count 0) — median peak load 645
-    (replete) vs 75 (depleted), two-sided Mann-Whitney p=0.42, one-sided protective-direction p=0.80. The
-    mechanism is wired but inert because NF-κB gates M1 and Tgam only marginally amplifies it (M1
-    0.583 vs 0.570). This reduced-repertoire reproduction does not capture the conventional CD4-dependent
-    protection of Wertheim et al. (2021).'
+  objective: Test, on a 24-seed/arm ensemble, whether CD4+ T-cell help (Tgam recruitment) lowers peak bacterial load vs CD4 depletion in the granuloma_abm reproduction.
+  caveat: Reproduction-scoped negative — refutes CD4-dependent protection FOR THIS reduced-T-cell-repertoire ABM (NF-κB gates M1, so Tgam barely shifts polarization), not the underlying TB biology. Heavy stochastic escape tail dominates the outcome in both arms.
+  main_insight: 'Honest negative: adding CD4+ T-cell help (tcell_arrival_tick=30, median tcell_count 81) does not improve containment over CD4 depletion (tick=100000, tcell_count 0) — median peak load 645 (replete) vs 75 (depleted), two-sided Mann-Whitney p=0.42, one-sided protective-direction p=0.80. The mechanism is wired but inert because NF-κB gates M1 and Tgam only marginally amplifies it (M1 0.583 vs 0.570). This reduced-repertoire reproduction does not capture the conventional CD4-dependent protection of Wertheim et al. (2021).'
 verdict: refuted

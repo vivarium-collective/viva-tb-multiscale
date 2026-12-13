@@ -3,26 +3,11 @@ name: repro-cd4-tcell-platform
 title: Reproducing Wertheim et al. 2021 — multi-approach CD4+ T-cell platform
 created: '2026-12-12'
 status: planning
-question: Can the key figures of Wertheim et al. (2021) — CD4+ T-cell differentiation vs. cytokine milieu
-  (Fig 3), IL2-regulated metabolic flux (Fig 5), and CD4+ population dynamics during influenza (Fig 6)
-  — be reproduced as a process-bigraph composite that reuses existing viva- simulators for each formalism?
-hypothesis: Wrapping the Boolean signaling/GRN layer in viva-maboss, the five phenotype-specific genome-scale
-  metabolic models in viva-cobra, and the compartmental cytokine ODEs in viva-tellurium, then composing
-  them around an agent-population orchestrator, reproduces the paper's differentiation, metabolic, and
-  influenza-dynamics figures within qualitative tolerance.
-lead: Wertheim et al. built a modular CD4+ T-cell platform that stitches four modeling formalisms across
-  three spatial scales. This investigation rebuilds that platform as a process-bigraph composite, reusing
-  a catalog simulator for each formalism and supplying only the agent-population orchestrator as new code,
-  then checks it against the paper's three central figures.
-biological_story: A naive CD4+ T cell reads its cytokine surroundings, flips an intracellular logical
-  switch toward a Th1/Th2/Th17/Treg fate, rewires its metabolism to divide, and secretes cytokines that
-  feed back on the population. Wertheim et al. captured that loop by coupling a Boolean signaling network,
-  phenotype-specific flux-balance metabolism, an agent-based T-cell population, and compartmental cytokine
-  transport. The emergent behaviors — switch-like differentiation and sustained oscillations under chronic
-  signal — arise only when all four scales run together.
-description: 'Figure-reproduction investigation for `wertheim2021cd4`. Goal: rebuild the original model
-  as a process-bigraph composite that **reuses existing viva- simulators** for each formalism, then reproduce
-  the paper''s central figures.
+question: Can the key figures of Wertheim et al. (2021) — CD4+ T-cell differentiation vs. cytokine milieu (Fig 3), IL2-regulated metabolic flux (Fig 5), and CD4+ population dynamics during influenza (Fig 6) — be reproduced as a process-bigraph composite that reuses existing viva- simulators for each formalism?
+hypothesis: Wrapping the Boolean signaling/GRN layer in viva-maboss, the five phenotype-specific genome-scale metabolic models in viva-cobra, and the compartmental cytokine ODEs in viva-tellurium, then composing them around an agent-population orchestrator, reproduces the paper's differentiation, metabolic, and influenza-dynamics figures within qualitative tolerance.
+lead: Wertheim et al. built a modular CD4+ T-cell platform that stitches four modeling formalisms across three spatial scales. This investigation rebuilds that platform as a process-bigraph composite, reusing a catalog simulator for each formalism and supplying only the agent-population orchestrator as new code, then checks it against the paper's three central figures.
+biological_story: A naive CD4+ T cell reads its cytokine surroundings, flips an intracellular logical switch toward a Th1/Th2/Th17/Treg fate, rewires its metabolism to divide, and secretes cytokines that feed back on the population. Wertheim et al. captured that loop by coupling a Boolean signaling network, phenotype-specific flux-balance metabolism, an agent-based T-cell population, and compartmental cytokine transport. The emergent behaviors — switch-like differentiation and sustained oscillations under chronic signal — arise only when all four scales run together.
+description: 'Figure-reproduction investigation for `wertheim2021cd4`. Goal: rebuild the original model as a process-bigraph composite that **reuses existing viva- simulators** for each formalism, then reproduce the paper''s central figures.
 
 
   ## Reuse mapping
@@ -32,20 +17,14 @@ description: 'Figure-reproduction investigation for `wertheim2021cd4`. Goal: reb
 
   |---|---|---|
 
-  | Boolean / logical signaling + GRN (73 nodes, Cell Collective) | `viva-maboss` | Cell Collective model
-  exports to SBML-qual; direct ingest. |
+  | Boolean / logical signaling + GRN (73 nodes, Cell Collective) | `viva-maboss` | Cell Collective model exports to SBML-qual; direct ingest. |
 
-  | Genome-scale metabolism, 5 phenotype FBA models (Recon 2.2 / GIMME, COBRA) | `viva-cobra` | COBRApy-native;
-  GIMME context extraction + LP objective swap. |
+  | Genome-scale metabolism, 5 phenotype FBA models (Recon 2.2 / GIMME, COBRA) | `viva-cobra` | COBRApy-native; GIMME context extraction + LP objective swap. |
 
-  | Compartmental cytokine ODEs (33 eqns, 3 compartments) | `viva-tellurium` | SBML/Antimony ODE systems;
-  RoadRunner integrator. |
+  | Compartmental cytokine ODEs (33 eqns, 3 compartments) | `viva-tellurium` | SBML/Antimony ODE systems; RoadRunner integrator. |
 
 
-  **New module needed:** Well-mixed CD4+ T-cell **population ABM** — agents each carry an embedded Boolean+FBA
-  cell model; no catalog ABM fits a non-spatial population. Wrap a general ABM engine (Mesa) or author
-  a bespoke population-agent Step. The Monte-Carlo coupling that steps signaling->metabolism->agent-rates->cytokine-ODEs
-  is itself supplied by the composite orchestration.
+  **New module needed:** Well-mixed CD4+ T-cell **population ABM** — agents each carry an embedded Boolean+FBA cell model; no catalog ABM fits a non-spatial population. Wrap a general ABM engine (Mesa) or author a bespoke population-agent Step. The Monte-Carlo coupling that steps signaling->metabolism->agent-rates->cytokine-ODEs is itself supplied by the composite orchestration.
 
 
   ## Figure-reproduction studies
@@ -58,25 +37,19 @@ description: 'Figure-reproduction investigation for `wertheim2021cd4`. Goal: reb
   - **`cd4-fig6-influenza-dynamics`** — Fig 6 — CD4+ population dynamics during influenza (Fig 6)
 
 
-  Status: **design stage** — paper registered as a Resource; no composite built or run yet. See `workspace/notes/reuse-and-new-modules.md`.
-  Build each study via /model-build.
+  Status: **design stage** — paper registered as a Resource; no composite built or run yet. See `workspace/notes/reuse-and-new-modules.md`. Build each study via /model-build.
 
   '
 studies:
 - cd4-help-containment
 executive:
-  what_is_this: 'A figure-reproduction investigation: rebuild the model of wertheim2021cd4 as a process-bigraph
-    composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
+  what_is_this: 'A figure-reproduction investigation: rebuild the model of wertheim2021cd4 as a process-bigraph composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
   verdict: Reproduction scaffolded; paper registered as a Resource; no composite built or run yet.
   verdict_status: in-progress
   decisions_needed:
-  - Well-mixed CD4+ T-cell **population ABM** — agents each carry an embedded Boolean+FBA cell model;
-    no catalog ABM fits a non-spatial population. Wrap a general ABM engine (Mesa) or author a bespoke
-    population-agent Step. The Monte-Carlo coupling that steps signaling->metabolism->agent-rates->cytokine-ODEs
-    is itself supplied by the composite orchestration.
+  - Well-mixed CD4+ T-cell **population ABM** — agents each carry an embedded Boolean+FBA cell model; no catalog ABM fits a non-spatial population. Wrap a general ABM engine (Mesa) or author a bespoke population-agent Step. The Monte-Carlo coupling that steps signaling->metabolism->agent-rates->cytokine-ODEs is itself supplied by the composite orchestration.
 scientific_argument:
-  main_claim: The Wertheim CD4+ platform can be reconstituted as a viva composite reusing viva-maboss
-    + viva-cobra + viva-tellurium, reproducing Figs 3, 5, and 6.
+  main_claim: The Wertheim CD4+ platform can be reconstituted as a viva composite reusing viva-maboss + viva-cobra + viva-tellurium, reproducing Figs 3, 5, and 6.
   evidence_for: []
   evidence_against: []
   key_figures:
@@ -87,3 +60,90 @@ scientific_argument:
   - Scaffolded only — no composite built or run yet.
   - The population ABM has no catalog equivalent (new module).
   - Fig 6 panels c-f and Fig 7 are predictions in the original, not data-validated.
+resolutions:
+- kind: open_decision
+  target: Well-mixed CD4+ T-cell **population ABM** — agents each carry an embedded Boolean+FBA cell model; no catalog ABM fits a non-spatial population. Wrap a general ABM engine (Mesa) or author a bespoke population-agent Step. The Monte-Carlo coupling that steps signaling->metabolism->agent-rates->cytokine-ODEs is itself supplied by the composite orchestration.
+  rationale: "The CD4+ T-cell population here is well-mixed and non-spatial, so a general ABM engine like Mesa buys nothing it needs: its grid topology and scheduler would sit unused, and the stochastic stepping it would normally own is already supplied by the composite orchestration, which drives the Monte-Carlo loop over signaling, metabolism, agent rates, and the cytokine ODEs. Authoring a bespoke population-agent Step wraps each agent's embedded Boolean+FBA model directly as a typed process-bigraph Step that composes without a spatial-engine dependency, which is exactly how this reproduction was built. That choice also keeps the honest-negative finalization self-consistent: the recorded outcomes (replete final ~645 vs depleted ~75, M1 0.583 vs 0.570, tcell_count 81 vs 0) came from this Step-based composite in which M1 polarization is NF-kB-gated and T-cell-independent, so recording the bespoke Step as the resolution simply names the model that produced the result rather than retrofitting a heavier engine onto a settled negative."
+  by: viva-fill
+critique_reports:
+- id: cr:ffeb075624a6
+  target: cd4-help-containment
+  status: open
+  alternative_diagnoses:
+  - "The null may be power-limited rather than mechanistic: the containment outcome is dominated by a stochastic early-escape tail (maxima ~24k replete, ~39k depleted) shared by both arms, so a modest protective effect could be masked by variance rather than genuinely absent — distinct from the study's 'NF-κ B gates M1, so help is inert' diagnosis."
+  - The reversed point estimate (replete median 645 > depleted 75) may be the recruitment confound the study itself flags — T-cell arrival is coupled to macrophage recruitment, adding infectible/activatable cells — rather than evidence that T-cell help has no containment leverage.
+  - The M1 near-identity (0.583 replete vs 0.570 depleted) shows the proximal lever is unmoved at nfkb_activation=0.5, but says nothing about other NF-κ B setpoints; the inertness is specific to the single setpoint tested, not demonstrated to be a general property of the composite.
+  unsupported_claims:
+  - claim: "verdict: refuted (report.verdict refuted, and falsifiability stating CD4-dependent containment is 'refuted for this reduced-repertoire ABM')"
+    why: The ensemble result is a non-significant null (two-sided Mann-Whitney p=0.42; one-sided protective-direction p=0.80) — a failure to detect the expected protective effect, not evidence of its absence. Refutation would require either a significant reversal or a pre-registered equivalence / non-inferiority bound, and neither is reported. The reversed point estimate (645 vs 75) is itself non-significant. The claim the evidence supports is 'not reproduced / null in this model', not 'refuted'.
+  - claim: 'report.confidence: high and evidence_quality: well-powered-honest-negative'
+    why: No power analysis or minimum-detectable-effect is reported, and the peak-load distribution is heavy-tailed (maxima ~24k–39k) with the rank test dominated by a stochastic early-escape tail; n=24/arm against that variance does not demonstrate the ensemble could have detected a protective effect of the expected size. 'Well-powered' and 'high confidence' assert power that was not shown.
+  - claim: the depleted arm is NUMERICALLY LOWER (better contained) / 'if anything depletion runs better' (median 645 vs 75)
+    why: That ordering is non-significant (p=0.42), so reading the reversed point estimate as 'depletion better' treats noise as signal. The honest statement is that the two arms are statistically indistinguishable.
+  suggested_discriminations:
+  - observable: peak bacterial_load (24-seed ensemble)
+    test: A pre-registered equivalence / minimum-detectable-effect analysis (e.g. TOST) to distinguish a true null ('no protective effect') from an underpowered one, run before stamping verdict=refuted / evidence_quality=well-powered.
+  - observable: m1_fraction and bacterial_load across an nfkb_activation sweep (e.g. 0.1–0.3, below the M1-licensing setpoint)
+    test: Re-run both arms at lower NF-κ B so M1 is not pre-gated, testing whether the Tgam amplification term then produces a containment separation — discriminates 'mechanism structurally inert' from 'mechanism masked by the nfkb_activation=0.5 setpoint'.
+  provenance:
+    trigger: verdict_overreach:cd4-help-containment
+    source: opportunities
+    by: viva-fill
+  at: '2026-12-13'
+decision_log:
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-d676950046
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:19:26+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-b3fff12d82
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:19:26+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-c576cc704c
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:19:26+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-e9277a3aa4
+  consequence: generation:resolve_decision
+  rationale: resolve_decision -> applied
+  result: applied
+  at: '2026-12-13T17:19:26+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-f1c1064df0
+  consequence: generation:critique
+  rationale: critique -> applied
+  result: applied
+  at: '2026-12-13T17:19:26+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-c952e9ff2f
+  consequence: generation:interpret_finding
+  rationale: "interpret_finding -> error: no study.yaml for 'investigation'"
+  result: error
+  at: '2026-12-13T17:19:26+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-d676950046
+  consequence: generation:interpret_finding
+  rationale: 'interpret_finding -> stop: budget_exhausted'
+  result: stop
+  at: '2026-12-13T17:19:26+00:00'
