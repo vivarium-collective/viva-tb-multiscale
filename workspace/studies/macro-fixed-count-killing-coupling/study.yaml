@@ -1,0 +1,227 @@
+schema_version: 4
+name: macro-fixed-count-killing-coupling
+created: '2026-12-13'
+status: complete
+execution_status: completed
+phase: Decide
+investigation: repro-macrophage-polarization
+title: Does GranSim fixed-count killing sharpen the borderline containment link?
+question: 'The carrying capacity bounded the escape tail but left the distal NF-κB-signal→containment
+  link non-significant (matched n=40 p=0.109), which macro-carrying-capacity-containment argued is intrinsic
+  to the polarization→outcome coupling. GranSim has a second mechanism this reproduction omitted: fixed-count
+  killing (Sershen 2016 Table 2 — a macrophage kills a fixed NUMBER of bacteria per tick, M1 ≤10, resting
+  ≤2, not a fraction of the pool). Does adding it — which makes containment density-dependent on M1 count
+  — sharpen the distal contrast?'
+objective: Run the capstone TNF on-vs-off contrast at carrying_capacity=220 with fixed_count_killing ∈
+  {off (fractional, reproduces the carrying-cap baseline), on}, 40 seeds/arm, and measure whether fixed-count
+  killing pushes the signal→containment rank test below p=0.05. Fixed-count killing is a PROVIDED mechanism
+  (published GranSim rule), so adding it respects provided-mechanisms-only.
+baseline:
+- name: cap_fractional
+  composite: viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma
+  params:
+    carrying_capacity: 220.0
+    fixed_count_killing: false
+variants:
+- name: fixed-count-killing
+  description: GranSim fixed-count killing (M1 ≤10, resting ≤2 bacteria/tick) at carrying_capacity=220,
+    applied to both TNF arms.
+  params:
+    carrying_capacity: 220.0
+    fixed_count_killing: true
+readouts:
+- name: bacterial_load
+  store_path: bacterial_load
+  units: Mtb (model units)
+  description: Peak total Mtb — the containment outcome.
+- name: m1_fraction
+  store_path: m1_fraction
+  units: dimensionless 0..1
+  description: M1/(M1+M2) among polarized macrophages.
+conditions:
+  baseline:
+    composite: viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma
+    params:
+      carrying_capacity: 220.0
+      fixed_count_killing: false
+  variants:
+  - name: fixed-count-killing
+    diff_from_baseline: fixed_count_killing=True (M1 ≤10, resting ≤2 bacteria/tick) at carrying_capacity=220
+  model_settings: []
+units_and_time:
+  tick: shared model-time units; 21600-unit run as in the capstone. kill_count_m1=10, kill_count_resting=2
+    bacteria per tick (GranSim; Sershen 2016 Table 2). Uncalibrated to physical time.
+  quantities:
+    bacterial_load: Mtb model units
+    m1_fraction: dimensionless
+    kill_count: bacteria per macrophage per tick (dimensionless)
+pipeline_gate:
+  prerequisites:
+  - study: macro-carrying-capacity-containment
+    condition: tests-passed
+    relation: builds-on
+  gate_evaluator:
+    result: not_started
+    blocked_by: []
+    evaluated_by: code
+    diverges_from_authored: false
+claim: GranSim fixed-count killing is correctly implemented and robust (loads bounded, M1 polarization
+  intact at p≈7e-15), but it does NOT rescue the distal signal→containment link — it WEAKENS it. At carrying_capacity=220,
+  matched n=40, turning fixed-count killing on moves the rank test from p=0.109 to p=0.198 and compresses
+  the TNF off/on load ratio from 5.0× to 1.8×, because deterministic fixed-count killing contains the
+  TNF-off arm too (seeds contained <100 rise from 16/40 to 21/40). This is the same compression ext_clearance
+  produced — a third mechanism confirming the distal borderline-ness is intrinsic to the polarization→outcome
+  coupling, not a missing GranSim mechanism.
+findings:
+- id: fixed-count-killing-implemented-and-robust
+  summary: 'GranSim fixed-count killing is implemented faithfully and keeps the model well-behaved: loads
+    bounded, M1 polarization intact.'
+  tier: observation
+  mechanism_origin: engineered
+  status: confirms
+  evidence:
+    observed: With fixed_count_killing on (M1 ≤10, resting ≤2 bacteria/tick; Sershen 2016 Table 2), peak
+      loads stay bounded (maxima 2753/2741, comparable to the fractional baseline 3084/3962) and the proximal
+      polarization split is unchanged (M1 0.847 vs 0.576, p≈7e-15). The well-polarized (TNF-on) arm contains
+      decisively (median load 22, 24/40 seeds contained).
+  expected:
+    cites:
+    - sershen2016oxygen
+  statement: 'GranSim fixed-count killing (M1 ≤10, resting ≤2 bacteria/tick; Sershen 2016 Table 2) is
+    implemented faithfully and keeps the model well-behaved: at carrying_capacity=220 peak loads stay
+    bounded (maxima 2753/2741), the proximal polarization split is unchanged (M1 0.847 vs 0.576, p≈7e-15),
+    and the well-polarized TNF-on arm contains decisively (median load 22, 24/40 seeds contained).'
+  explanation: This finding confirms the mechanism works as specified before interpreting what it does
+    to the contrast. Fixed-count killing replaces the fractional (mass-action) clearance with a fixed
+    NUMBER of bacteria removed per macrophage per tick — the documented GranSim rule. Under the carrying
+    cap the loads stay bounded (maxima ~2.7k, comparable to the fractional baseline's ~3–4k), the upstream
+    NF-κB→M1 polarization is untouched (0.847 vs 0.576, p≈7e-15), and a well-polarized lesion still contains
+    decisively (median 22, 24/40 contained). So any change in the distal contrast comes from the kill
+    mode's effect on outcome, not from a broken mechanism or a washed-out signal. Every number is the
+    run's own (ensemble.json, 40 seeds/arm); no value beyond the Sershen 2016 kill counts is introduced.
+- id: fixed-count-killing-does-not-rescue-distal-link
+  summary: Fixed-count killing does not rescue the distal link — it weakens it by containing both arms,
+    a third mechanism confirming the borderline-ness is intrinsic.
+  tier: interpretation
+  mechanism_origin: emergent
+  status: partial
+  evidence:
+    observed: 'At carrying_capacity=220, matched n=40, fixed-count killing moves the signal→containment
+      rank test the WRONG way for significance: p=0.109 (fractional) → p=0.198 (fixed-count), and the
+      off/on median load ratio compresses from 5.0× to 1.8×. The cause is that deterministic fixed-count
+      killing — aggregated over many macrophages against the bounded (K=220) pool — contains even the
+      M2-skewed TNF-off arm: seeds contained <100 rise from 16/40 to 21/40 (off median load 253→40), while
+      the on arm was already contained. This is the same compression the ad-hoc ext_clearance term produced.
+      Across THREE provided interventions — ext_clearance, carrying capacity, and now fixed-count killing
+      — none sharpens the distal contrast; the more faithfully containment is modelled, the more both
+      arms contain and the smaller the polarization→outcome difference. The proximal mechanism stays robust
+      throughout (p≈7e-15).'
+  expected:
+    cites:
+    - marino2015macrophage
+  statement: Fixed-count killing does not rescue the distal signal→containment link — it weakens it. At
+    carrying_capacity=220 and matched n=40, turning it on moves the rank test the wrong way (p=0.109→0.198)
+    and compresses the off/on load ratio (5.0×→1.8×), because deterministic fixed-count killing contains
+    the TNF-off arm too (seeds contained <100 rise 16/40→21/40). Across three provided interventions (ext_clearance,
+    carrying capacity, fixed-count killing) none sharpens the contrast, confirming the borderline-ness
+    is intrinsic to the polarization→outcome coupling.
+  explanation: 'The hypothesis was that deterministic fixed-count killing — which makes containment depend
+    on local M1 DENSITY (a compartment clears only as fast as n_M1×10 against the bounded pool) — would
+    let well-polarized lesions cleanly contain while M2-skewed ones fail, sharpening the on-vs-off contrast.
+    It does the opposite. At carrying_capacity=220, matched n=40, the rank test moves from p=0.109 (fractional)
+    to p=0.198 (fixed-count) and the off/on median ratio compresses from 5.0× to 1.8×. The mechanism is
+    that fixed-count killing is a strong, robust containment: aggregated over many macrophages against
+    the K=220 pool, even the resting ≤2/tick floor plus a modest M1 presence contains the TNF-off arm,
+    whose contained fraction rises from 16/40 to 21/40 and median load falls 253→40. So the off arm catches
+    up to the on arm and the contrast shrinks — the same compression the ad-hoc ext_clearance term produced.
+    This is now the THIRD provided intervention (ext_clearance, carrying capacity, fixed-count killing)
+    that fails to sharpen the distal contrast; the recurring pattern is that any faithful containment
+    mechanism helps BOTH arms, so it cannot widen the polarization→outcome difference the rank test measures.
+    The honest reading is that the distal signal→containment borderline-ness is intrinsic to the NF-κB-gated
+    polarization→outcome coupling — a question of coupling steepness, which is a modeling choice, not
+    a missing GranSim mechanism. The proximal half (TNF→NF-κB→M1) reproduces robustly throughout (p≈7e-15).
+    Every number is the run''s own.'
+robustness:
+  n_seeds: 40
+  seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  - 25
+  - 26
+  - 27
+  - 28
+  - 29
+  - 30
+  - 31
+  - 32
+  - 33
+  - 34
+  - 35
+  - 36
+  - 37
+  - 38
+  - 39
+  - 40
+  ensemble_statistic: Mann-Whitney U
+  artifact: ensemble.json
+  fixed_count_killing:
+  - false
+  - true
+  carrying_capacity: 220.0
+  note: Matched n=40 at carrying_capacity=220; the fixed_count_killing=False arm reproduces macro-carrying-capacity-containment
+    (p=0.109).
+controls:
+  negative: TNF-off arm at each kill mode — NF-κB at rest; the signal-free comparator.
+  positive: TNF-on arm — NF-κB active.
+  internal: fixed_count_killing=False reproduces the carrying-cap baseline (p=0.109), anchoring the comparison.
+alternative_hypotheses:
+- hypothesis: The distal signal→containment link needs GranSim fixed-count killing to reach significance.
+  excluded_by: Adding fixed-count killing moves the rank test AWAY from significance (p 0.109→0.198) and
+    compresses the contrast (5.0×→1.8×); it weakens the link rather than sharpening it.
+- hypothesis: Some further omitted GranSim mechanism would rescue the distal significance.
+  excluded_by: Three provided interventions (ext_clearance, carrying capacity, fixed-count killing) all
+    fail to sharpen the contrast and tend to contain both arms; the convergence points to the polarization→outcome
+    coupling (a modeling choice), not a missing mechanism.
+falsifiability: If fixed-count killing had pushed the signal→containment contrast below p=0.05, it would
+  have been the mechanism the distal link needed. Instead it weakened the contrast.
+limitations:
+- The likely real lever — the steepness of the NF-κB-gated polarization→killing coupling — is a modeling
+  choice, not a published mechanism, so it was not altered (provided-mechanisms-only).
+- Caseation (a compartment turning caseous after ≥6 bursts, impairing killing) is the remaining documented
+  GranSim mechanism not tested here; it could re-open dissemination in poorly-polarized lesions.
+- kill_count_m1=10 / kill_count_resting=2 are the Sershen 2016 Table 2 values, not fit to this model;
+  a single grid size (30), carrying capacity (220), and parameter point are shown.
+- GranSim here is a clean-room reproduction (viva-gransim), not the upstream engine; units are uncalibrated.
+report:
+  verdict: qualified
+  confidence: medium
+  evidence_quality: literature-matched
+  caveat: Fixed-count killing is correctly implemented and robust, but it weakens rather than rescues
+    the distal contrast — a third mechanism confirming the borderline-ness is intrinsic.
+  main_insight: GranSim fixed-count killing (the 2nd omitted mechanism) contains both TNF arms and compresses
+    the signal→containment contrast (p 0.109→0.198), so — like ext_clearance and the carrying capacity
+    before it — it does not rescue the distal link; three provided interventions now converge on the borderline-ness
+    being intrinsic to the polarization→outcome coupling, a modeling choice rather than a missing mechanism.
+verdict: qualified

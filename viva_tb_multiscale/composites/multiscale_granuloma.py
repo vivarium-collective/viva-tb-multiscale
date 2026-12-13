@@ -68,11 +68,16 @@ _EMIT = {
                               "description": "Per-compartment extracellular-Mtb carrying capacity (GranSim; "
                                              "Sershen 2016 K≈220). 0 = off. >0 bounds the stochastic-escape "
                                              "tail via logistic growth while preserving the M1-killing lever."},
+        "fixed_count_killing": {"type": "boolean", "default": False,
+                                "description": "GranSim fixed-count killing (Sershen 2016 Table 2: M1 ≤10, "
+                                               "resting ≤2 bacteria/tick). False = fractional. True makes "
+                                               "containment density-dependent on M1 count."},
     },
 )
 def multiscale_granuloma(core=None, *, tnf=1.0, grid_size=30, seed=1, oxygen=1.0,
                          drug_kill=0.0, nfkb_interval=180.0, gran_interval=360.0,
-                         abm_steps_per_tick=6, ext_clearance=0.0, carrying_capacity=0.0):
+                         abm_steps_per_tick=6, ext_clearance=0.0, carrying_capacity=0.0,
+                         fixed_count_killing=False):
     # timescale separation: each granuloma fire advances only abm_steps_per_tick
     # ABM micro-steps, so the long signaling run (needed for NF-κB to activate)
     # maps to the ABM's natural ~360-step resolution window rather than thousands
@@ -106,7 +111,8 @@ def multiscale_granuloma(core=None, *, tnf=1.0, grid_size=30, seed=1, oxygen=1.0
             "address": "local:GranSimReproductionProcess",
             "config": {"grid_size": int(grid_size), "seed": int(seed), "dt_min": gran_dt_min,
                        "ext_clearance": float(ext_clearance),
-                       "carrying_capacity": float(carrying_capacity)},
+                       "carrying_capacity": float(carrying_capacity),
+                       "fixed_count_killing": bool(fixed_count_killing)},
             "interval": float(gran_interval),
             "inputs": {
                 "nfkb_activation": ["nfkb_activation"],

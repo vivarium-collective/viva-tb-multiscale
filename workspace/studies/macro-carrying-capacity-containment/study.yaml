@@ -155,7 +155,7 @@ alternative_hypotheses:
 falsifiability: If adding the carrying capacity had pushed the signal→containment contrast below p=0.05, the stochastic escape tail would have been the cause. It did not — the link stays non-significant with the artifact removed.
 limitations:
 - The likely real cause — the strength of the NF-κB-gated polarization→killing coupling — is a modeling choice, not a published mechanism, so it was not altered here (provided-mechanisms-only).
-- The other GranSim divergence, fixed-count killing (resting ≤2, M1 ≤10 bacteria) vs our fractional killing, was not tested and could tighten the coupling.
+- The other GranSim divergence, fixed-count killing (resting ≤2, M1 ≤10 bacteria) vs our fractional killing, was tested in the follow-up macro-fixed-count-killing-coupling — it does NOT tighten the coupling; it weakens the contrast (p 0.109→0.198) by containing both arms, a third intervention confirming the distal borderline-ness is intrinsic.
 - Caseation (a compartment turning caseous after ≥6 bursts) is not modeled; it concentrates persistent extracellular Mtb in GranSim.
 - GranSim here is a clean-room reproduction (viva-gransim), not the upstream engine; units are uncalibrated; a single grid size (30) and parameter point are shown.
 report:
