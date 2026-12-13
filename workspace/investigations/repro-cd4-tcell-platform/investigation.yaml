@@ -62,7 +62,8 @@ description: 'Figure-reproduction investigation for `wertheim2021cd4`. Goal: reb
   Build each study via /model-build.
 
   '
-studies: []
+studies:
+- cd4-help-containment
 executive:
   what_is_this: 'A figure-reproduction investigation: rebuild the model of wertheim2021cd4 as a process-bigraph
     composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
