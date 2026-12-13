@@ -235,9 +235,11 @@ falsifiability: If M1 fraction did not separate between TNF-on and TNF-off, or i
 limitations: GranSim here is a clean-room reproduction (viva-gransim), not the upstream engine; model
   time is uncalibrated and bacterial units are dimensionless; the containment outcome is heavy-tailed
   and the signal→containment effect stays just shy of significance (one-sided MWU p=0.059) even at n=24/arm
-  — the distal link is a strong directional trend, not an established significant effect, and a refined
-  extracellular-clearance mechanism (not added here, to respect provided-mechanisms-only) would be the
-  honest next step; a single grid size (30) and parameter point are shown.
+  — the distal link is a strong directional trend, not an established significant effect. The follow-up
+  study macro-clearance-containment tested the obvious fix (a basal extracellular-clearance mechanism)
+  and refuted it: the clearance that removes the escape tail contains both arms, making containment
+  signal-independent — so the borderline p is an intrinsic escape-vs-signal coupling, not a cleanable
+  tail. A single grid size (30) and parameter point are shown.
 report:
   verdict: qualified
   confidence: medium
