@@ -101,6 +101,7 @@ studies:
 - macro-rgp-crossover
 - tnf-driven-nfkb-crossover
 - load-driven-tnf-reversible-polarization
+- continuous-polarization-crossover
 executive:
   what_is_this: 'A figure-reproduction investigation: rebuild the model of marino2015macrophage as a process-bigraph
     composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
@@ -109,21 +110,27 @@ executive:
     robustly controls M1 polarization (M1 fraction p < 1e-6) — while the distal signal -> containment step is
     a strong but borderline, intrinsic trend (p ~ 0.06-0.11); three provided containment mechanisms
     (clearance, carrying capacity, fixed-count killing) each help BOTH arms, so none sharpens it. For Fig 4A
-    (R_GP dynamics) a four-study mechanistic ladder reproduced the association, the contained-lesion
-    resolution, and (newly) the over-inflammation disseminating lesion, but not the coordinated ensemble
-    crossover: the documented binary gate-and-flip mechanisms reproduce each half of the required two-class
-    divergence in isolation but share plasticity machinery that pulls both classes the same way. The remaining
-    gap is a model-class step (a continuous history-dependent polarization state with stimulus-withdrawal
-    resolution), not a missing switch. No mechanism was tuned to force a figure. See reports/rgp-crossover-arc.md.'
+    (R_GP dynamics) a five-study mechanistic ladder reproduced the association, the contained-lesion
+    resolution, and the over-inflammation disseminating lesion, but the four binary gate-and-flip studies never
+    flipped the outcome-class ordering (contained R_GP stayed above disseminating in every arm). The fifth
+    study supplies the model-class step the ladder localized — a continuous, history-dependent polarization
+    state with antigen-gated stimulus-withdrawal resolution — and for the first time flips the late ordering
+    (disseminating R_GP 4.52 > contained 1.06; 45/50 disseminating lesions over-inflamed, Fig 4B direction
+    right), confirming the crossover is a continuous model-class property no binary switch could produce. But a
+    neutral parameterization overshoots: contained lesions resolve so completely they lose the high EARLY R_GP,
+    so the FULL Fig 4A crossover shape is reproduced in direction, not in full, and containment weakens
+    (still signal-monotone). No mechanism was tuned to force a figure. See reports/rgp-crossover-arc.md.'
   verdict_status: in-progress
   decisions_needed:
-  - 'Continuous, history-dependent macrophage polarization state with stimulus-withdrawal resolution of M1
-    (a reduced STAT1/NF-kB/STAT3 analog of Marino''s ODE macrophage): the four-study R_GP arc localized the
-    Fig 4A crossover''s remaining requirement to this model-class step. The discrete gate-and-flip ABM can
-    reproduce either the contained-lesion resolution or the over-inflammation disseminator but not their
-    coordination, because they share the same binary plasticity machinery. Building the continuous state is
-    the open next step (proposed in load-driven-tnf-reversible-polarization''s followup); it must not be
-    approximated by making plasticity outcome-conditional, which would force the figure.'
+  - 'Calibrate the continuous polarization timescale to the full Fig 4A trajectory (not just its direction).
+    The fifth study (continuous-polarization-crossover) BUILT the model-class step the arc localized and, with
+    it, flipped the late ordering for the first time (disseminating R_GP above contained) — but a neutral
+    parameterization overshoots, losing the high EARLY contained R_GP and weakening containment, so the full
+    contained-above-then-below crossover is reproduced in direction, not in full. The open decision is whether
+    to run a CALIBRATION study that fits the resolution timescale (polar_relax), the antigen stimulus scale
+    (polar_stim_k) and an activation-persistence/hysteresis term to digitized Fig 4A/Fig 3 with held-out
+    validation — explicitly a fit, with provenance, distinct from the provided-mechanisms-only arc — to turn
+    the direction-level reproduction into a quantitative one without tuning the honest arc to the figure.'
   computed_verdict_status: in-progress
   computed_acceptance:
     criteria: []
@@ -143,6 +150,11 @@ scientific_argument:
   - 'Fig 4A over-inflammation disseminating lesion reproduced for the first time
     (load-driven-tnf-reversible-polarization): completing the load -> TNF -> NF-kB -> R_GP chain + reversible
     polarization gives 8/15 disseminating granulomas a high M1-biased late R_GP (mean ~7).'
+  - 'Fig 4A late ORDERING flipped for the first time (continuous-polarization-crossover): a continuous,
+    history-dependent polarization state with antigen-gated stimulus-withdrawal resolution makes disseminating
+    lesions carry a HIGHER late R_GP than contained ones (4.52 vs 1.06; 45/50 disseminating over-inflamed; Fig
+    4B TNF/IL-10 direction right), the ordering no binary mechanism in the four prior studies could move -
+    confirming the crossover is a continuous model-class property.'
   - 'Sterilization dose-response (sibling investigation lever) is clean (p = 8.1e-7); these confirm the ABM
     substrate behaves as designed.'
   evidence_against:
@@ -150,10 +162,13 @@ scientific_argument:
     (p ~ 0.059 at n=24; ~0.09-0.11 with carrying capacity; weakened to ~0.20 by fixed-count killing). Three
     provided containment mechanisms each contain BOTH arms, so none sharpens the polarization -> outcome contrast
     -- the borderline-ness is intrinsic to the NF-kB-gated coupling steepness, a modeling choice.'
-  - 'Fig 4A late CROSSOVER not reproduced across four studies: the documented binary mechanisms reproduce the
-    contained resolution OR the over-inflammation disseminator but never both at once (contained R_GP stays
-    above disseminating in every arm), because they share plasticity machinery that pulls both outcome classes
-    the same way. Fig 4B TNF/IL-10 ordering stays inverted for the same reason.'
+  - 'Fig 4A FULL crossover shape not reproduced in full: across the four binary gate-and-flip studies the
+    outcome-class ordering never flipped (contained R_GP stayed above disseminating in every arm). The fifth
+    study (continuous state) flips the late ordering but OVERSHOOTS — contained lesions resolve so completely
+    they lose the high EARLY R_GP, so there is no contained-above-then-below crossover (the disseminating-above
+    ordering holds from the start), and containment weakens to 10/60 (still signal-monotone). The full Fig 4A
+    trajectory is reproduced in direction, not in full, at neutral parameters; closing the gap needs
+    calibration the provided-mechanisms-only discipline forbids tuning to the figure.'
   - 'R_GP carries no outcome information independent of the input signal: at a fixed signal it does not separate
     contained from disseminating (p ~ 0.40), so its predictive power is entirely signal-mediated.'
   key_figures:
@@ -167,8 +182,9 @@ scientific_argument:
     to Marino''s days) are used throughout.'
   - 'Fig 2 (spatial pSTAT1/pSTAT3 vs NHP) and the full Fig 7 signal-INTERVAL sweep are not yet reproduced; the
     signal axis is modelled as NF-kB activation MAGNITUDE, not the activation-interval delta Marino sweeps.'
-  - 'The R_GP arc stops at a documented binary (gate-and-flip) polarization model; the coordinated Fig 4A
-    crossover needs a continuous history-dependent polarization state (open decision).'
+  - 'The R_GP arc reaches a continuous history-dependent polarization state (continuous-polarization-crossover),
+    which flips the Fig 4A late ordering for the first time but overshoots at neutral parameters; a full
+    quantitative match of the Fig 4A trajectory is an open calibration decision, not a provided-mechanism step.'
   - Source PDF is paywalled; figure inventory taken from open full-text HTML; public repos stay cite-only.
 decision_log:
 - policy_version: '1'
