@@ -102,6 +102,7 @@ studies:
 - tnf-driven-nfkb-crossover
 - load-driven-tnf-reversible-polarization
 - continuous-polarization-crossover
+- continuous-polarization-calibration
 executive:
   what_is_this: 'A figure-reproduction investigation: rebuild the model of marino2015macrophage as a process-bigraph
     composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
@@ -117,20 +118,29 @@ executive:
     state with antigen-gated stimulus-withdrawal resolution — and for the first time flips the late ordering
     (disseminating R_GP 4.52 > contained 1.06; 45/50 disseminating lesions over-inflamed, Fig 4B direction
     right), confirming the crossover is a continuous model-class property no binary switch could produce. But a
-    neutral parameterization overshoots: contained lesions resolve so completely they lose the high EARLY R_GP,
-    so the FULL Fig 4A crossover shape is reproduced in direction, not in full, and containment weakens
-    (still signal-monotone). No mechanism was tuned to force a figure. See reports/rgp-crossover-arc.md.'
+    neutral parameterization overshoots (contained lesions resolve so completely they lose the high EARLY R_GP),
+    and a sixth study (continuous-polarization-calibration) then shows the full Fig 4A trajectory is NOT
+    reachable by calibration either: a pre-registered 27-cell principled grid (response rate x stimulus scale x
+    a new hysteresis knob), held-out validated, yields 0 passes, with the early association failing in all 27
+    cells. The residual gap is STRUCTURAL, not parametric — the load -> TNF -> drive coupling that makes the
+    late over-inflammation makes failing lesions read a high R_GP from the start, so R_GP is burden-coupled, the
+    opposite sign of Marino''s early association. The honest endpoint: the continuous model class reproduces the
+    crossover''s DIRECTION (late over-inflamed disseminator) but not its full trajectory, and closing the gap
+    needs a model redesign (R_GP driven by the signaling state, not bacterial burden), not more fitting. No
+    mechanism was tuned to force a figure. See reports/rgp-crossover-arc.md.'
   verdict_status: in-progress
   decisions_needed:
-  - 'Calibrate the continuous polarization timescale to the full Fig 4A trajectory (not just its direction).
-    The fifth study (continuous-polarization-crossover) BUILT the model-class step the arc localized and, with
-    it, flipped the late ordering for the first time (disseminating R_GP above contained) — but a neutral
-    parameterization overshoots, losing the high EARLY contained R_GP and weakening containment, so the full
-    contained-above-then-below crossover is reproduced in direction, not in full. The open decision is whether
-    to run a CALIBRATION study that fits the resolution timescale (polar_relax), the antigen stimulus scale
-    (polar_stim_k) and an activation-persistence/hysteresis term to digitized Fig 4A/Fig 3 with held-out
-    validation — explicitly a fit, with provenance, distinct from the provided-mechanisms-only arc — to turn
-    the direction-level reproduction into a quantitative one without tuning the honest arc to the figure.'
+  - 'Redesign R_GP to be driven by the signaling state, not bacterial burden (a fuller reduced-ODE macrophage).
+    The sixth study (continuous-polarization-calibration) closed the calibration question: a pre-registered
+    27-cell grid (polar_relax x polar_stim_k x a new hysteresis knob polar_decay_frac), held-out validated,
+    reproduces NONE of the full Fig 4A trajectory (0/27 pass; the early association fails in every cell),
+    because R_GP in the antigen-gated ABM is burden-coupled — the same load -> TNF -> drive mechanism that
+    makes the late over-inflammation makes failing lesions read a high R_GP from the start, the opposite sign
+    of Marino''s early association. So the gap is structural, not a parameter. The open decision is whether to
+    build the redesign: make macrophage polarization and its RESOLUTION track the cytokine-driven
+    STAT1/NF-kB/STAT3 balance (a resolution signal that is NOT bacterial antigen), decoupling R_GP from load so
+    that soon-to-be-contained strong-early-responder lesions carry the higher early R_GP — tested without
+    tuning to the figure. This is a model-class redesign, beyond both the provided-mechanisms arc and fitting.'
   computed_verdict_status: in-progress
   computed_acceptance:
     criteria: []
@@ -167,8 +177,14 @@ scientific_argument:
     study (continuous state) flips the late ordering but OVERSHOOTS — contained lesions resolve so completely
     they lose the high EARLY R_GP, so there is no contained-above-then-below crossover (the disseminating-above
     ordering holds from the start), and containment weakens to 10/60 (still signal-monotone). The full Fig 4A
-    trajectory is reproduced in direction, not in full, at neutral parameters; closing the gap needs
-    calibration the provided-mechanisms-only discipline forbids tuning to the figure.'
+    trajectory is reproduced in direction, not in full, at neutral parameters.'
+  - 'Fig 4A full trajectory NOT reachable by calibration either (continuous-polarization-calibration): a
+    pre-registered 27-cell principled grid (polar_relax x polar_stim_k x a new hysteresis knob
+    polar_decay_frac), each cell scored on a 60-granuloma ensemble, held-out validated, yields 0 passes; the
+    early association (contained R_GP > disseminating early) fails in all 27 cells and on held-out seeds.
+    Hysteresis recovers containment but cannot flip the early ordering. The gap is structural, not parametric:
+    R_GP is burden-coupled (load -> TNF -> drive makes failing lesions read high from the start), so it has the
+    opposite sign of Marino''s early association; closing it needs a model redesign, not fitting.'
   - 'R_GP carries no outcome information independent of the input signal: at a fixed signal it does not separate
     contained from disseminating (p ~ 0.40), so its predictive power is entirely signal-mediated.'
   key_figures:
@@ -182,9 +198,11 @@ scientific_argument:
     to Marino''s days) are used throughout.'
   - 'Fig 2 (spatial pSTAT1/pSTAT3 vs NHP) and the full Fig 7 signal-INTERVAL sweep are not yet reproduced; the
     signal axis is modelled as NF-kB activation MAGNITUDE, not the activation-interval delta Marino sweeps.'
-  - 'The R_GP arc reaches a continuous history-dependent polarization state (continuous-polarization-crossover),
-    which flips the Fig 4A late ordering for the first time but overshoots at neutral parameters; a full
-    quantitative match of the Fig 4A trajectory is an open calibration decision, not a provided-mechanism step.'
+  - 'The R_GP arc reaches a continuous history-dependent polarization state that flips the Fig 4A late ordering
+    for the first time (continuous-polarization-crossover) but overshoots, and calibration cannot close the
+    rest (continuous-polarization-calibration: 0/27 grid cells, held-out validated). The full Fig 4A trajectory
+    needs a model redesign (R_GP driven by the signaling state, not bacterial burden), an open decision beyond
+    both the provided-mechanisms arc and parameter fitting.'
   - Source PDF is paywalled; figure inventory taken from open full-text HTML; public repos stay cite-only.
 decision_log:
 - policy_version: '1'
