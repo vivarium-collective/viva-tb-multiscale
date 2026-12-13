@@ -20,6 +20,9 @@ dependencies = [
     "bigraph-schema>=1.8.1",
     # The `cli` subpackage reads composite documents with it.
     "pyyaml>=6.0",
+    # Reused catalog simulator: the GranSim TB-granuloma ABM reproduction.
+    # This investigation reuses the granuloma_abm composite from it.
+    "viva-gransim",
 ]
 
 [project.optional-dependencies]

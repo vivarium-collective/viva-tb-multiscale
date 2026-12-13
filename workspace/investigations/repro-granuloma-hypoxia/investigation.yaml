@@ -3,24 +3,11 @@ name: repro-granuloma-hypoxia
 title: Reproducing Sershen et al. 2016 — oxygen modulates granuloma host response (ABM-PHYS)
 created: '2026-12-12'
 status: planning
-question: Can the key figures of Sershen et al. (2016) ABM-PHYS — the hypoxic-region area and center-O2
-  vs. the Wayne NRP model (Fig 7), outcome-distribution validation vs. macaque data (Fig 6), CFU/granuloma
-  vs. rabbit data (Fig 9), and the single-granuloma oxygen gradient (Fig 2) — be reproduced as a viva
-  composite reusing viva-tellurium and viva-fipy over a lattice ABM?
-hypothesis: Coupling viva-tellurium (the 63-equation Mtb metabolic ODE model) and viva-fipy (steady-state
-  O2 + transient cytokine/chemokine reaction-diffusion) to a TB immune lattice ABM reproduces the host-driven
-  hypoxia and its effect on bacterial persistence and granuloma outcome.
-lead: Sershen, Plimpton & May built ABM-PHYS, coupling a physiological oxygen-diffusion model, an agent-based
-  immune model, and a systems-biology Mtb metabolic model, to ask how far granulomas become hypoxic and
-  how that shapes outcome. This investigation rebuilds ABM-PHYS as a viva composite, reusing the metabolic
-  ODE and the oxygen PDE from the catalog and supplying the lattice ABM as a new module.
-biological_story: As immune cells pack into a granuloma they consume oxygen faster than it diffuses in,
-  creating a hypoxic core like those seen in infected primates and rabbits. Low oxygen pushes Mtb into
-  the Wayne nonreplicating-persistence state, letting it survive for years. The model shows that sustained,
-  not transient, hypoxia is what distinguishes a granuloma that contains infection from one that disseminates.
-description: 'Figure-reproduction investigation for `sershen2016oxygen`. Goal: rebuild the original model
-  as a process-bigraph composite that **reuses existing viva- simulators** for each formalism, then reproduce
-  the paper''s central figures.
+question: Can the key figures of Sershen et al. (2016) ABM-PHYS — the hypoxic-region area and center-O2 vs. the Wayne NRP model (Fig 7), outcome-distribution validation vs. macaque data (Fig 6), CFU/granuloma vs. rabbit data (Fig 9), and the single-granuloma oxygen gradient (Fig 2) — be reproduced as a viva composite reusing viva-tellurium and viva-fipy over a lattice ABM?
+hypothesis: Coupling viva-tellurium (the 63-equation Mtb metabolic ODE model) and viva-fipy (steady-state O2 + transient cytokine/chemokine reaction-diffusion) to a TB immune lattice ABM reproduces the host-driven hypoxia and its effect on bacterial persistence and granuloma outcome.
+lead: Sershen, Plimpton & May built ABM-PHYS, coupling a physiological oxygen-diffusion model, an agent-based immune model, and a systems-biology Mtb metabolic model, to ask how far granulomas become hypoxic and how that shapes outcome. This investigation rebuilds ABM-PHYS as a viva composite, reusing the metabolic ODE and the oxygen PDE from the catalog and supplying the lattice ABM as a new module.
+biological_story: As immune cells pack into a granuloma they consume oxygen faster than it diffuses in, creating a hypoxic core like those seen in infected primates and rabbits. Low oxygen pushes Mtb into the Wayne nonreplicating-persistence state, letting it survive for years. The model shows that sustained, not transient, hypoxia is what distinguishes a granuloma that contains infection from one that disseminates.
+description: 'Figure-reproduction investigation for `sershen2016oxygen`. Goal: rebuild the original model as a process-bigraph composite that **reuses existing viva- simulators** for each formalism, then reproduce the paper''s central figures.
 
 
   ## Reuse mapping
@@ -30,20 +17,14 @@ description: 'Figure-reproduction investigation for `sershen2016oxygen`. Goal: r
 
   |---|---|---|
 
-  | Mtb metabolic model (63-eqn TCA/ETC/glyoxylate, MM kinetics, originally BioXyce) | `viva-tellurium`
-  | SBML/MM ODE network via RoadRunner; viva-copasi / viva-julia-diffeqs as alternatives. |
+  | Mtb metabolic model (63-eqn TCA/ETC/glyoxylate, MM kinetics, originally BioXyce) | `viva-tellurium` | SBML/MM ODE network via RoadRunner; viva-copasi / viva-julia-diffeqs as alternatives. |
 
-  | Oxygen field (steady-state Poisson) + cytokine/chemokine diffusion (transient PDE) | `viva-fipy` |
-  Finite-difference diffusion + steady-state elliptic solve; viva-reaction-transport / viva-fenics alternatives.
-  |
+  | Oxygen field (steady-state Poisson) + cytokine/chemokine diffusion (transient PDE) | `viva-fipy` | Finite-difference diffusion + steady-state elliptic solve; viva-reaction-transport / viva-fenics alternatives. |
 
-  | Monod growth coupling (ATP, NAD/NADH -> growth/death) | `custom Step` | Small coupling Step linking
-  metabolic outputs to per-cell growth. |
+  | Monod growth coupling (ATP, NAD/NADH -> growth/death) | `custom Step` | Small coupling Step linking metabolic outputs to per-cell growth. |
 
 
-  **New module needed:** TB immune **lattice ABM** (ABM-PHYS: 100x100 grid, 20um cells; macrophages, T
-  cells, bacteria; bespoke Python/C++ Segovia-Juarez/Ray rule set). No catalog equivalent — same `viva-gransim`-class
-  new module; viva-tumor-tcell is reference only.
+  **New module needed:** TB immune **lattice ABM** (ABM-PHYS: 100x100 grid, 20um cells; macrophages, T cells, bacteria; bespoke Python/C++ Segovia-Juarez/Ray rule set). No catalog equivalent — same `viva-gransim`-class new module; viva-tumor-tcell is reference only.
 
 
   ## Figure-reproduction studies
@@ -58,23 +39,19 @@ description: 'Figure-reproduction investigation for `sershen2016oxygen`. Goal: r
   - **`hypoxia-fig2-oxygen-gradient`** — Fig 2 — single-granuloma oxygen gradient (Fig 2B/2C)
 
 
-  Status: **design stage** — paper registered as a Resource; no composite built or run yet. See `workspace/notes/reuse-and-new-modules.md`.
-  Build each study via /model-build.
+  Status: **design stage** — paper registered as a Resource; no composite built or run yet. See `workspace/notes/reuse-and-new-modules.md`. Build each study via /model-build.
 
   '
-studies: []
+studies:
+- hypoxia-oxygen-control
 executive:
-  what_is_this: 'A figure-reproduction investigation: rebuild the model of sershen2016oxygen as a process-bigraph
-    composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
+  what_is_this: 'A figure-reproduction investigation: rebuild the model of sershen2016oxygen as a process-bigraph composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
   verdict: Reproduction scaffolded; paper registered as a Resource; no composite built or run yet.
   verdict_status: in-progress
   decisions_needed:
-  - 'TB immune **lattice ABM** (ABM-PHYS: 100x100 grid, 20um cells; macrophages, T cells, bacteria; bespoke
-    Python/C++ Segovia-Juarez/Ray rule set). No catalog equivalent — same `viva-gransim`-class new module;
-    viva-tumor-tcell is reference only.'
+  - 'TB immune **lattice ABM** (ABM-PHYS: 100x100 grid, 20um cells; macrophages, T cells, bacteria; bespoke Python/C++ Segovia-Juarez/Ray rule set). No catalog equivalent — same `viva-gransim`-class new module; viva-tumor-tcell is reference only.'
 scientific_argument:
-  main_claim: The ABM-PHYS hypoxia and persistence results of Sershen et al. can be reproduced by a viva
-    composite reusing viva-tellurium + viva-fipy over a TB immune lattice ABM.
+  main_claim: The ABM-PHYS hypoxia and persistence results of Sershen et al. can be reproduced by a viva composite reusing viva-tellurium + viva-fipy over a TB immune lattice ABM.
   evidence_for: []
   evidence_against: []
   key_figures:
@@ -86,3 +63,65 @@ scientific_argument:
   - Scaffolded only — no composite built or run yet.
   - Original stack is BioXyce + GNU Octave + custom Python/C++ ABM; the composite re-expresses the coupling.
   - Lattice ABM is a new module.
+resolutions:
+- kind: open_decision
+  target: 'TB immune **lattice ABM** (ABM-PHYS: 100x100 grid, 20um cells; macrophages, T cells, bacteria; bespoke Python/C++ Segovia-Juarez/Ray rule set). No catalog equivalent — same `viva-gransim`-class new module; viva-tumor-tcell is reference only.'
+  rationale: 'The hypoxia/oxygen-control contrast is an honest but qualified, low-confidence reproduction: reduced oxygen raises bacterial load only modestly (normoxic ~645 vs hypoxic ~960, a 1.49x shift) in a non-significant trend (Mann-Whitney p=0.62), with the M1 fraction flat near 0.58, and escape-tail noise dominating at this parameter point. That weak, non-discriminating signal does not justify the cost of standing up a bespoke viva-gransim-class lattice ABM (100x100 grid, 20um cells, Segovia-Juarez/Ray rule set) from scratch. The investigation already declares the viva-gransim dependency and reuses its granuloma_abm composite, so the move that most advances it is to finalize the reproduction honestly on that existing infrastructure and keep viva-tumor-tcell as reference only, deferring a new bespoke build until a parameter point with a significant, discriminating signal warrants it.'
+  by: viva-fill
+decision_log:
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-c699295af8
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:17:05+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-7aedaa668c
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:17:05+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-b8e8bfab9b
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:17:05+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-f6532ede68
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:17:05+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-e18f05f1ed
+  consequence: generation:resolve_decision
+  rationale: resolve_decision -> applied
+  result: applied
+  at: '2026-12-13T17:17:05+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-c952e9ff2f
+  consequence: generation:interpret_finding
+  rationale: "interpret_finding -> error: no study.yaml for 'repro-granuloma-hypoxia'"
+  result: error
+  at: '2026-12-13T17:17:05+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-c699295af8
+  consequence: generation:interpret_finding
+  rationale: 'interpret_finding -> stop: budget_exhausted'
+  result: stop
+  at: '2026-12-13T17:17:05+00:00'
