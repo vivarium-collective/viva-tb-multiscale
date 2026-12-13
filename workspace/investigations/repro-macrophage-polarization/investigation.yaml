@@ -69,6 +69,7 @@ studies:
 - macro-fixed-count-killing-coupling
 - macro-rgp-dynamics
 - macro-rgp-crossover
+- tnf-driven-nfkb-crossover
 executive:
   what_is_this: 'A figure-reproduction investigation: rebuild the model of marino2015macrophage as a process-bigraph
     composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
