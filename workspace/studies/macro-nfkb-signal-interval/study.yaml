@@ -15,12 +15,8 @@ variants:
     tnf: 0.0
 investigation: repro-macrophage-polarization
 title: NF-κB signal activation interval vs TNF (Marino Fig 7, signaling scale)
-question: Does the reused Lipniacki 2004 NF-κB model (via viva-tellurium) reproduce TNF-driven nuclear
-  NF-κB activation — the signaling-scale substrate of Marino 2015 Fig 7, where the NF-κB signal activation
-  interval predicts granuloma outcome?
-objective: Run the reuse-only nfkb_signaling composite with TNF on vs off and show that nuclear NF-κB
-  activates (rises and oscillates) only under TNF, establishing the signaling building block before the
-  granuloma-scale lattice ABM is added.
+question: Does the reused Lipniacki 2004 NF-κB model (via viva-tellurium) reproduce TNF-driven nuclear NF-κB activation — the signaling-scale substrate of Marino 2015 Fig 7, where the NF-κB signal activation interval predicts granuloma outcome?
+objective: Run the reuse-only nfkb_signaling composite with TNF on vs off and show that nuclear NF-κB activates (rises and oscillates) only under TNF, establishing the signaling building block before the granuloma-scale lattice ABM is added.
 readouts:
 - name: nfkb_nuc
   store_path: species_store.NFKB_nuc
@@ -114,28 +110,22 @@ pipeline_gate:
     blocked_by: []
     evaluated_by: code
     diverges_from_authored: false
-claim: The reused Lipniacki (2004) NF-κB model, wrapped via viva-tellurium with no new code, reproduces
-  TNF-driven nuclear NF-κB activation — a ~29× rise under TNF versus a flat control without it — establishing
-  the signaling-scale substrate that underlies the NF-κB signal-activation interval of Marino et al. (2015)
-  Fig 7.
+claim: The reused Lipniacki (2004) NF-κB model, wrapped via viva-tellurium with no new code, reproduces TNF-driven nuclear NF-κB activation — a ~29× rise under TNF versus a flat control without it — establishing the signaling-scale substrate that underlies the NF-κB signal-activation interval of Marino et al. (2015) Fig 7.
 findings:
 - id: nfkb-tnf-activation
   summary: TNF drives nuclear NF-κB activation in the reuse-only composite; removing TNF abolishes it.
   tier: observation
   mechanism_origin: engineered
   evidence:
-    observed: Nuclear free NF-κB rises from 0.00230 to a peak of 0.06561 model units (28.6× over baseline)
-      over a 6 h run with TNF_R=1.0, and oscillates; with TNF removed (TNF_R=0.0) it stays flat at 0.00230
-      (1.00×). 240 emitted frames per run, Lipniacki 2004 SBML via TelluriumProcess.
+    observed: Nuclear free NF-κB rises from 0.00230 to a peak of 0.06561 model units (28.6× over baseline) over a 6 h run with TNF_R=1.0, and oscillates; with TNF removed (TNF_R=0.0) it stays flat at 0.00230 (1.00×). 240 emitted frames per run, Lipniacki 2004 SBML via TelluriumProcess.
   expected:
     cites:
     - marino2015macrophage
-falsifiability: If nuclear NF-κB rose equally with TNF removed, or failed to rise under TNF, the reuse
-  would not reproduce the TNF-gated activation Marino Fig 7 depends on.
-limitations: This reproduces only the single-cell signaling scale. The Marino Fig 7 result — that the
-  NF-κB signal-activation interval predicts granuloma outcome — requires the granuloma-scale lattice ABM
-  (the planned viva-gransim module), which is not yet built. No physical calibration of the model time
-  axis.
+  statement: 'Under TNF (TNF_R=1.0) nuclear free NF-κB climbs from a resting 0.00230 to a 0.06561-model-unit peak — a 28.6× activation — and then oscillates, while the TNF-off control (TNF_R=0.0) holds flat at the 0.00230 baseline (1.00×). The reuse-only Lipniacki (2004) composite, wrapped through viva-tellurium with no new code, therefore reproduces TNF-gated nuclear NF-κB activation: the single-cell signaling substrate that underlies the NF-κB signal-activation interval of Marino et al. (2015) Fig 7.'
+  explanation: "The ~29-fold rise under TNF against a perfectly flat no-TNF control shows the activation is genuinely TNF-gated rather than drift or a numerical artifact: removing the TNF stimulus abolishes the response entirely instead of merely attenuating it, which is the switch-like behavior Marino Fig 7's signal-activation interval is built on. What this does and does not establish is worth stating plainly. It recovers only the single-cell signaling layer. Marino Fig 7's actual claim — that the duration of the NF-κB signal-activation interval predicts granuloma outcome — lives at the granuloma scale and requires the lattice agent-based model (the planned viva-gransim module), which is not yet built; this finding supplies the building block, not the multiscale link. The Lipniacki model time axis is also uncalibrated, so the activation interval here is qualitative (rise-and-oscillate under TNF versus a flat control) rather than a physical duration."
+  status: interpreted
+falsifiability: If nuclear NF-κB rose equally with TNF removed, or failed to rise under TNF, the reuse would not reproduce the TNF-gated activation Marino Fig 7 depends on.
+limitations: This reproduces only the single-cell signaling scale. The Marino Fig 7 result — that the NF-κB signal-activation interval predicts granuloma outcome — requires the granuloma-scale lattice ABM (the planned viva-gransim module), which is not yet built. No physical calibration of the model time axis.
 report:
   verdict: qualified
   confidence: medium
