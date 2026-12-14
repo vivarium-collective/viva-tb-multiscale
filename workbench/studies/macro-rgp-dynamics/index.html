@@ -1535,11 +1535,8 @@ h1.study-title{font-size:1.35em;line-height:1.26;font-weight:700}
 </section>
 
 </main>
-<script>window.__DASH_CONFIG__ = { mode: "snapshot", interactiveUrl: "https://github.com/vivarium-collective/viva-tb-multiscale", basePath: "/viva-tb-multiscale/workbench", inputsDownloadBase: "https://github.com/vivarium-collective/viva-tb-multiscale/raw/main/workspace", provenance: {"repo_slug": "vivarium-collective/viva-tb-multiscale", "repo_url": "https://github.com/vivarium-collective/viva-tb-multiscale", "commit": "eb671e1467ca9d3d4088cb30f0b55c9829869e78", "commit_url": "https://github.com/vivarium-collective/viva-tb-multiscale/commit/eb671e1467ca9d3d4088cb30f0b55c9829869e78", "branch": "main", "lockfile": "uv.lock@4624cd4af77c", "generated_at": "2026-12-14 02:41 UTC"} };</script>
-<script src="/viva-tb-multiscale/workbench/assets/data-source.js"></script>
-<script src="/viva-tb-multiscale/workbench/assets/backend-features.js"></script>
-<script src="/viva-tb-multiscale/workbench/assets/rerun-link.js"></script>
-<script src="/viva-tb-multiscale/workbench/assets/toast.js"></script>
+<script>window.__DASH_CONFIG__ = { mode: "snapshot", interactiveUrl: "https://github.com/vivarium-collective/viva-tb-multiscale", basePath: "/viva-tb-multiscale/workbench", inputsDownloadBase: "https://github.com/vivarium-collective/viva-tb-multiscale/raw/main/workspace", provenance: {"repo_slug": "vivarium-collective/viva-tb-multiscale", "repo_url": "https://github.com/vivarium-collective/viva-tb-multiscale", "commit": "24c3e8b3a074efa2c86d94a78096fe862a6d5475", "commit_url": "https://github.com/vivarium-collective/viva-tb-multiscale/commit/24c3e8b3a074efa2c86d94a78096fe862a6d5475", "branch": "main", "lockfile": "uv.lock@4624cd4af77c", "generated_at": "2026-12-14 03:15 UTC"} };</script>
+<script>(function(){var SHELL="https://vivaworkbench.org/app/assets/",BAKED="/viva-tb-multiscale/workbench/assets/";var F=["data-source.js", "backend-features.js", "rerun-link.js", "toast.js", "configure-run.js", "perfetto-open.js", "sim-table.js", "loom-embed.js", "composite-card.js", "checklist-select.js", "progress-track.js", "comparison-view.js", "sms-launch.js", "study-detail.js", "study-feedback.js", "inline-edit.js", "capability-dock.js"],base=SHELL;try{var x=new XMLHttpRequest();x.open('HEAD',SHELL+F[0],false);x.send();if(!(x.status>=200&&x.status<400))base=BAKED;}catch(e){base=BAKED;}(function nx(i){if(i>=F.length)return;var s=document.createElement('script');s.src=base+F[i];s.onload=function(){nx(i+1);};s.onerror=function(){if(base!==BAKED){var b=document.createElement('script');b.src=BAKED+F[i];b.onload=function(){nx(i+1);};b.onerror=function(){nx(i+1);};document.head.appendChild(b);}else{nx(i+1);}};document.head.appendChild(s);})(0);})();</script>
 <script>
 window._studyName = "macro-rgp-dynamics";
 window.__STUDY_INVESTIGATION__ = "repro-macrophage-polarization";  // owning investigation (feedback save routing)
@@ -1653,9 +1650,6 @@ function _seedFollowupProposal(parent, proposalId) {
 window._seedFollowupStudy = _seedFollowupStudy;
 window._seedFollowupProposal = _seedFollowupProposal;
 </script>
-<script src="/viva-tb-multiscale/workbench/assets/configure-run.js"></script>
-<script src="/viva-tb-multiscale/workbench/assets/perfetto-open.js"></script>
-<script src="/viva-tb-multiscale/workbench/assets/sim-table.js"></script>
 <!-- composite-card.js: shared composite-card renderer (extracted from
      walkthrough.js, study-spine-reorg Task 6) — the Model tab uses
      _renderCompositeCardFull to show the SAME rich card the Modules/
@@ -1665,20 +1659,10 @@ window._seedFollowupProposal = _seedFollowupProposal;
      which this iframe does NOT load). composite-card.js's _pcardToggleSec needs
      it to MOUNT a composite's loom — without it, opening a composite from a
      Model card stays stuck on "Resolving composite…". -->
-<script src="/viva-tb-multiscale/workbench/assets/loom-embed.js"></script>
-<script src="/viva-tb-multiscale/workbench/assets/composite-card.js"></script>
-<script src="/viva-tb-multiscale/workbench/assets/checklist-select.js"></script>
-<script src="/viva-tb-multiscale/workbench/assets/progress-track.js"></script>
-<script src="/viva-tb-multiscale/workbench/assets/comparison-view.js"></script>
 <!-- The backend launch plugin's script (remote-pinned dispatch + the
      "Dispatch composite" panel), quarantined out of study-detail.js. Loaded
      BEFORE it: study-detail.js calls window.SmsLaunch.mount() while it loads,
      and runs local-only when the file is absent. -->
-<script src="/viva-tb-multiscale/workbench/assets/sms-launch.js"></script>
-<script src="/viva-tb-multiscale/workbench/assets/study-detail.js"></script>
-<script src="/viva-tb-multiscale/workbench/assets/study-feedback.js"></script>
-<script src="/viva-tb-multiscale/workbench/assets/inline-edit.js"></script>
-<script src="/viva-tb-multiscale/workbench/assets/capability-dock.js"></script>
 <script>
 // Re-assert the refresh-aware seed handlers AFTER study-detail.js (which
 // defines its own navigate-away _seedFollowupStudy). The embedded
