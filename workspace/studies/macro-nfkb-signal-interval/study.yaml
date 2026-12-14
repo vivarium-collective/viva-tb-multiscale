@@ -135,3 +135,8 @@ report:
   caveat: Signaling substrate only; the granuloma-scale link to outcome is not yet modeled.
   main_insight: Pure catalog reuse (viva-tellurium + Lipniacki SBML) recovers TNF-gated NF-κB activation.
 verdict: qualified
+embed_visualizations:
+- name: nfkb-activation-mechanism
+  view: mechanism
+  url: workspace/reports/figures/macro-nfkb-signal-interval/nfkb_activation.html
+  description: 'Nuclear NF-κB over a 6 h run: with TNF present it rises from baseline to a 28.6× peak and oscillates (reused Lipniacki 2004 model via viva-tellurium, no new code); with TNF removed it stays flat. This is the signaling-scale substrate under Marino 2015 Fig 7.'

@@ -225,3 +225,8 @@ report:
     before it — it does not rescue the distal link; three provided interventions now converge on the borderline-ness
     being intrinsic to the polarization→outcome coupling, a modeling choice rather than a missing mechanism.
 verdict: qualified
+embed_visualizations:
+- name: fixed-count-killing-decision
+  view: decision
+  url: workspace/reports/figures/macro-fixed-count-killing-coupling/fixed_count_killing.html
+  description: 'Median peak load with fixed-count killing off vs on: switching it on contains both arms and narrows the contrast (off/on ratio 5.0× to 1.8×, p 0.11 to 0.20) while M1 polarization is unchanged — a third shared lever that blunts, not sharpens, the distal step.'

@@ -207,3 +207,8 @@ report:
   caveat: Proximal mechanism (NF-κB→polarization) robust (p<1e-6, n=24); distal signal→containment a strong borderline trend (median 21.6×, p=0.059).
   main_insight: Across scales, the molecular NF-κB signal robustly sets macrophage polarization; its translation to granuloma containment is a strong but heavy-tailed trend (21.6×, p=0.059 at n=24) in this reproduction.
 verdict: qualified
+embed_visualizations:
+- name: multiscale-outcome-decision
+  view: decision
+  url: workspace/reports/figures/macro-multiscale-granuloma-outcome/multiscale_outcome.html
+  description: 'Marino Fig 7 across scales: NF-κB → M1 polarization is robust (0.85 vs 0.58, p<1e-6, no overlap), while the distal signal → bacterial-containment step is a strong but borderline trend (median peak load 30 vs 645, p≈0.1) over 24 seeds.'
