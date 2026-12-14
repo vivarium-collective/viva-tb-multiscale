@@ -130,3 +130,8 @@ report:
   caveat: 'Honest negative: the proposed clearance fix refutes its own rescue hypothesis — it makes containment signal-independent rather than sharpening the signal contrast.'
   main_insight: 'Removing the stochastic escape tail (via basal extracellular clearance) removes the signal→containment contrast with it: by ext_clearance≥0.02 both TNF arms contain all seeds, so the capstone’s borderline p=0.059 is an intrinsic escape-vs-signal coupling, not a cleanable nuisance.'
 verdict: qualified
+embed_visualizations:
+- name: clearance-doseresponse-mechanism
+  view: mechanism
+  url: workspace/reports/figures/macro-clearance-containment/clearance_doseresponse.html
+  description: 'Median peak load vs extracellular clearance for both TNF arms: raising clearance contains both arms and collapses the off/on ratio from 21.6× to ~1.1×, so clearance is a shared containment lever rather than a signal amplifier.'

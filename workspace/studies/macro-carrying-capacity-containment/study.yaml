@@ -165,3 +165,8 @@ report:
   caveat: The carrying capacity is the correct missing mechanism (tail bounded >10×, signal preserved), but it does not rescue the distal link’s significance — the borderline-ness is intrinsic.
   main_insight: Reading the GranSim literature correctly diagnosed and fixed the stochastic-escape artifact (per-compartment carrying capacity), but removing it revealed the distal signal→containment link is intrinsically borderline — the cause is the polarization→outcome coupling, not stochastic escape.
 verdict: qualified
+embed_visualizations:
+- name: carrying-capacity-decision
+  view: decision
+  url: workspace/reports/figures/macro-carrying-capacity-containment/carrying_capacity.html
+  description: 'Median peak load with no cap vs the GranSim logistic cap K=220: the cap bounds the escape tail in both arms (off/on ratio eases 13.3× to 5.0×) and leaves NF-κB → M1 polarization unchanged — it bounds the bacteria, it does not make the signal more decisive.'
