@@ -1,0 +1,150 @@
+schema_version: 4
+name: load-driven-tnf-reversible-polarization
+created: '2026-12-13'
+status: complete
+execution_status: completed
+phase: Decide
+investigation: repro-macrophage-polarization
+title: Does load-driven TNF + reversible polarization reproduce Marino Fig 4A's late R_GP crossover?
+question: 'tnf-driven-nfkb-crossover showed the dynamic TNF→NF-κB drive was live but still did not reorder the outcome classes, and localized why: high bacterial load did not drive high TNF (disseminating lesions were M2-dominated with few TNF sources) and polarization was a one-way early commitment, so the load → TNF → NF-κB → R_GP chain broke at its first link. This study supplies the two coupled structural pieces it identified — TNF output that scales with a macrophage''s intracellular bacterial burden (load_driven_tnf), and bidirectional macrophage plasticity so an M2-committed lesion whose NF-κB later rises can repolarize M2→M1 (reversible_polarization) — with the three earlier mechanisms (tnf_driven_nfkb + il10_feedback + caseation) still on. Does completing the load → TNF → NF-κB → R_GP chain and unlocking polarization reproduce the resolution and the late crossover?'
+objective: 'Turn on viva-gransim''s load_driven_tnf (tnf_prod *= 1 + intra/ref, ref = the chronic-burden scale 10, so a failing high-load lesion inflames more) and reversible_polarization (an already-polarized macrophage re-evaluates the local m1/m2 drives each tick and can flip M2↔M1 at rate repol_prob = activate_prob — documented macrophage plasticity), together with tnf_driven_nfkb + il10_feedback + caseation, on the same Fig 4A sweep as the three base studies (NF-κB 0.3–0.7 × 12 seeds, carrying_capacity=220, 60 granulomas). All five mechanisms at NEUTRAL non-tuned parameters (provided-mechanisms-only). Classify by final load (contained <100, disseminating ≥100), average R_GP(t), M1 fraction and effective-NF-κB(t) per class, count disseminating lesions that are over-inflamed (late R_GP > 1), and test honestly for the resolution and the crossover (contained < disseminating late). Whatever the ensemble gives is the result.'
+baseline:
+- name: granuloma_abm_full_chain
+  composite: viva_gransim.composites.granuloma.granuloma_abm
+  params:
+    carrying_capacity: 220.0
+    grid_size: 30
+    interval: 60.0
+    il10_feedback: true
+    caseation: true
+    tnf_driven_nfkb: true
+    load_driven_tnf: true
+    reversible_polarization: true
+variants:
+- name: signal-swept-full-chain
+  description: NF-κB baseline swept 0.3–0.7 × 12 seeds with all five documented mechanisms on.
+  params:
+    nfkb_activation: swept 0.3..0.7 (baseline/floor; local TNF and plasticity modulate the realized polarization)
+readouts:
+- name: rgp
+  store_path: rgp
+  units: dimensionless (ratio)
+  description: Granuloma polarization ratio — now shaped by load-driven TNF, the TNF→NF-κB lift, and reversible plasticity.
+- name: m1_fraction
+  store_path: m1_fraction
+  units: dimensionless 0..1
+  description: M1 / (M1+M2) among polarized macrophages — the reversible-plasticity readout (whether a lesion recovers M1).
+- name: bacterial_load
+  store_path: bacterial_load
+  units: Mtb (model units)
+  description: Total Mtb; its final value classifies the granuloma contained vs disseminating.
+conditions:
+  baseline:
+    composite: viva_gransim.composites.granuloma.granuloma_abm
+    params:
+      carrying_capacity: 220.0
+      grid_size: 30
+      interval: 60.0
+      il10_feedback: true
+      caseation: true
+      tnf_driven_nfkb: true
+      load_driven_tnf: true
+      reversible_polarization: true
+  variants:
+  - name: signal-swept-full-chain
+    diff_from_baseline: nfkb_activation swept over {0.3,0.4,0.5,0.6,0.7} × 12 seeds; all five documented mechanisms on
+  model_settings: []
+units_and_time:
+  tick: 1 emitter record per 60-unit granuloma interval; 60 ticks per run. Uncalibrated to Marino''s days — qualitative shape comparison.
+  quantities:
+    rgp: dimensionless ratio, threshold 1
+    m1_fraction: dimensionless 0..1
+    bacterial_load: Mtb model units
+    nfkb_activation: dimensionless 0..1 (baseline/floor)
+pipeline_gate:
+  prerequisites:
+  - study: tnf-driven-nfkb-crossover
+    condition: tests-passed
+    relation: builds-on
+  gate_evaluator:
+    result: not_started
+    blocked_by: []
+    evaluated_by: code
+    diverges_from_authored: false
+claim: 'Completing the load → TNF → NF-κB → R_GP chain and unlocking polarization reproduces the structural piece the previous study proved was impossible — the over-inflammation disseminating lesion — but still not the ensemble-averaged crossover. For the first time disseminating (high-load) lesions can carry a high, M1-biased R_GP: 8 of 15 disseminating granulomas are over-inflamed (late R_GP > 1, mean 6.98), because a failing lesion''s rising bacterial burden now drives TNF, TNF drives NF-κB, and reversible plasticity repolarizes its M2 macrophages to M1. That is exactly Marino''s immunopathology route, absent in all three earlier studies. But the crossover still does not appear in the outcome-class averages (contained R_GP late 8.16 > disseminating 3.82; TNF/IL-10 still inverted, 0.50 vs 0.21), because the SAME plasticity makes contained/cleared lesions lock into pure M1 and their R_GP RISE (3.46 → 8.16) instead of resolving — the IL-10 resolution the second study recovered is overwhelmed. The crossover needs two opposite-signed behaviours at once — disseminating R_GP up AND contained R_GP down — and this documented mechanism family can produce either in isolation but not both together at neutral parameters, because the plasticity that over-inflames failing lesions also prevents cleared lesions from resolving. The remaining gap is stimulus-withdrawal resolution: a lesion that clears its bacteria should wind its inflammation down, which this model does not yet do — and which must not be forced by tuning plasticity to vanish in contained lesions only.'
+findings:
+- id: over-inflammation-disseminator-now-reproduced
+  summary: For the first time disseminating lesions can carry a high, M1-biased R_GP — the over-inflammation route the previous study proved was structurally impossible.
+  tier: interpretation
+  mechanism_origin: emergent
+  status: confirms
+  evidence:
+    observed: 'With load_driven_tnf + reversible_polarization added to the three earlier mechanisms, 8 of 15 disseminating granulomas are over-inflamed — their late R_GP exceeds the M1 threshold of 1 (mean 6.98) — and the disseminating class''s averaged R_GP now rises over time (early 2.44 → late 3.82) rather than staying low. This is Marino''s immunopathology route and it was absent in all three earlier studies (where disseminating lesions were M2-locked, low R_GP by construction). The mechanism is the now-complete chain: a failing lesion''s high intracellular bacterial burden drives proportionally more TNF (load_driven_tnf), TNF raises the effective NF-κB (tnf_driven_nfkb: disseminating nfkb_eff lifts 0.48-baseline → 0.55 late), and reversible plasticity repolarizes the lesion''s M2 macrophages to M1 (disseminating M1 fraction late 0.30, up from ~0.07 when polarization was one-way).'
+  expected:
+    cites:
+    - marino2015macrophage
+  statement: Supplying load-driven TNF and reversible polarization reproduces, for the first time, the over-inflammation disseminating lesion Marino''s late crossover rests on — 8 of 15 disseminating granulomas carry a high M1-biased late R_GP (mean 6.98) and the disseminating class''s R_GP now rises over time, where all three earlier studies had disseminating lesions locked low by construction.
+  explanation: 'This is the study''s genuine advance and the direct pay-off of the previous study''s diagnosis. tnf-driven-nfkb-crossover showed the crossover was blocked at the first link of the load → TNF → NF-κB → R_GP chain: high bacterial load did not drive high TNF (disseminating lesions were M2-dominated with few TNF sources) and polarization was a one-way early commitment, so a failing lesion could never inflame. This study supplies exactly those two links. Load-driven TNF makes a heavily-infected macrophage secrete proportionally more TNF (tnf_prod scales with intracellular burden, reference = the model''s chronic-burden scale, a neutral choice), so a failing high-load lesion now generates the TNF its M2-dominance previously suppressed. Reversible polarization removes the one-way lock, so when that TNF raises the effective NF-κB the lesion''s M2 macrophages can repolarize to M1. The result is the over-inflammation disseminator: a granuloma that fails to contain its bacteria yet carries a high, M1-biased R_GP — precisely the kind of lesion Marino''s Fig 4A crossover and Fig 4B both require, and precisely the kind this reproduction could not produce before. That 8 of 15 disseminating lesions reach it, with a mean late R_GP near 7, shows the route is now a robust feature and not a single-seed accident. This is interpretation of the recorded ensemble; the counts and means are the ensemble''s own.'
+- id: ensemble-crossover-still-absent-resolution-plasticity-tension
+  summary: The ensemble crossover still does not emerge, because the same plasticity makes contained/cleared lesions lock pure-M1 and their R_GP rise instead of resolve.
+  tier: interpretation
+  mechanism_origin: emergent
+  status: partial
+  evidence:
+    observed: 'Despite the over-inflammation disseminator now existing, the outcome-class averages still do not cross: contained R_GP late 8.16 > disseminating 3.82, no crossover tick, and the Fig 4B TNF/IL-10 ratio is still inverted (contained 0.50 > disseminating 0.21). The reason is on the contained side: with reversible plasticity on, a lesion that clears its bacteria locks into pure M1 (contained M1 fraction late 0.45, effective NF-κB 0.68) and its R_GP RISES over time (early 3.46 → late 8.16, a negative "resolution drop" of -4.70), overwhelming the IL-10/STAT3 resolution that macro-rgp-crossover had recovered (where contained R_GP fell 1.03 → 0.64). Overall containment also improved (45/60 contained vs ~29–31 before), consistent with plasticity letting more lesions recover M1.'
+  expected:
+    cites:
+    - marino2015macrophage
+  statement: The ensemble-averaged crossover still does not appear (contained R_GP late 8.16 > disseminating 3.82; TNF/IL-10 still inverted) because the same reversible plasticity that over-inflames failing lesions also makes contained/cleared lesions lock into pure M1 so their R_GP rises (3.46 → 8.16) instead of resolving, overwhelming the IL-10 resolution the second study recovered — the resolution and over-inflammation routes are in tension within the shared plasticity machinery.
+  explanation: 'This finding keeps the advance honest and names the remaining obstacle precisely. Reproducing the over-inflammation disseminator (companion finding) is necessary for the crossover but not sufficient, because the crossover is a statement about both outcome classes at once: disseminating R_GP must rise ABOVE contained while contained R_GP falls. This study delivers the first half and breaks the second. The mechanism responsible is the very plasticity that enables the disseminator. When reversible polarization is on, a contained lesion that has cleared its bacteria is left with M1 macrophages and no antigen; because the anti-inflammatory drive is small at the high effective NF-κB these lesions reach, the plasticity does not push them back toward M2, so they stay locked M1 and their R_GP climbs rather than resolving. The IL-10/STAT3 arm that drove the contained resolution in macro-rgp-crossover (contained R_GP 1.03 → 0.64) is simply overwhelmed. So the documented mechanism family can produce the contained resolution (study 2, with plasticity off) or the over-inflammation disseminator (this study, with plasticity on) but not both simultaneously at neutral parameters, because they are driven by the same machinery pulling in opposite directions. The missing ingredient this localizes is stimulus-withdrawal resolution: a granuloma that clears its bacteria should wind its inflammation down (M1 should decay toward rest once antigen is gone), which this model does not represent — its M1 state persists without stimulus. Adding that is the honest next step; tuning plasticity to switch off in contained lesions only, so the averages cross, would be forcing the figure, which this study does not do.'
+- id: crossover-needs-two-opposite-signed-behaviors-not-more-mechanisms
+  summary: Across four studies the crossover needs disseminating R_GP up AND contained R_GP down at once; the documented mechanisms produce each in isolation but interfere, so it is a coupled structural property, not a missing switch.
+  tier: interpretation
+  mechanism_origin: emergent
+  status: novel
+  evidence:
+    observed: 'Four studies on the same sweep: macro-rgp-dynamics (late mechanisms off) — association only; macro-rgp-crossover (IL-10 + caseation) — contained resolution recovered (R_GP 1.03 → 0.64) but disseminating stayed low, no crossover; tnf-driven-nfkb-crossover (+ dynamic NF-κB) — drive live but classes did not reorder, no crossover; this study (+ load-driven TNF + reversible polarization) — over-inflammation disseminator reproduced (8/15 late R_GP > 1) but contained resolution lost (R_GP 3.46 → 8.16), no crossover. Each study reproduces a different half of the required picture; none produces both halves together, and the mechanisms interfere (plasticity enables the disseminator but blocks the resolution).'
+  statement: Across four studies the late crossover requires two opposite-signed behaviours simultaneously — disseminating R_GP rising above contained while contained R_GP resolves downward — and the documented mechanism family reproduces each half in isolation (resolution in study 2, the over-inflammation disseminator here) but never both at once, because they share plasticity machinery that pulls the two classes the same way; the crossover is therefore a coupled structural property of Marino''s ODE-macrophage signaling loop, not a single missing switch.
+  explanation: 'Taken together, the investigation''s four macrophage-polarization studies turn a sequence of negatives into a sharp positive conclusion about what Fig 4A actually demands. The crossover is not one feature but the coordination of two opposite-signed ones: by late time the disseminating class must sit ABOVE the contained class in R_GP, which requires disseminating lesions to climb (over-inflammation) and contained lesions to fall (resolution) in the same window. Each documented mechanism this investigation added moves one of those two curves. The IL-10/STAT3 arm pulls contained lesions down (study 2). Load-driven TNF plus reversible polarization pulls disseminating lesions up (this study). But they cannot be combined to move both curves the right way at once, because reversible polarization — the mechanism that lets failing lesions over-inflame — is the same mechanism that keeps cleared lesions locked M1 and rising. The documented machinery is shared, and it pulls both classes in the same direction. This is why adding one more documented mechanism at a time has not converged: the crossover is a coordinated property of Marino''s continuous ODE macrophage, in which each cell''s STAT1/NF-κB/STAT3 state evolves smoothly with its signaling history, allowing disseminating and contained lesions to diverge in opposite directions. An agent-based gate-and-flip caricature of that ODE can reproduce either divergence but not their coordination. The constructive implication is that closing the gap is a model-class step — a continuous, history-dependent polarization state with stimulus-withdrawal resolution — not another binary switch, and that any claim of reproduction obtained by tuning one knob until the class averages cross would misrepresent what this model can do. This is interpretation across the four studies'' recorded ensembles; each per-study number is that ensemble''s own.'
+robustness:
+  n_seeds: 12
+  seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  signal_sweep: [0.3, 0.4, 0.5, 0.6, 0.7]
+  n_granulomas: 60
+  ensemble_statistic: averaged R_GP(t), M1-fraction(t) and effective-NF-κB(t) per outcome class; crossover test = contained < disseminating late; over-inflamed disseminator count = disseminating rows with late R_GP > 1
+  artifact: ensemble.json
+  note: 60 granulomas, all five documented mechanisms on at neutral defaults; same sweep/classification as the three base studies for direct comparison.
+controls:
+  negative: tnf-driven-nfkb-crossover (load_driven_tnf + reversible_polarization off) — disseminating lesions were M2-locked, low R_GP, and no over-inflammation route existed; adding the two mechanisms creates it (8/15 disseminating over-inflamed), isolating them as the cause.
+  positive: The over-inflamed disseminating subset itself — 8/15 disseminating granulomas reach a late R_GP > 1 (mean 6.98), confirming the load→TNF→NF-κB→repolarization chain now operates end to end.
+  internal: macro-rgp-crossover (plasticity off) kept the IL-10 contained resolution (R_GP 1.03 → 0.64); here, with plasticity on, contained R_GP instead rises (3.46 → 8.16) — confirming the lost resolution is the plasticity''s doing, not an unrelated change.
+alternative_hypotheses:
+- hypothesis: Completing the load→TNF→NF-κB chain and unlocking polarization is the structural step that reproduces the crossover.
+  excluded_by: Both mechanisms are implemented faithfully and reproduce the over-inflammation disseminator (8/15 disseminating over-inflamed), yet the ensemble crossover still does not appear (contained R_GP late 8.16 > disseminating 3.82) because the same plasticity makes contained lesions lock M1 and rise. The step is necessary (it creates the disseminator) but not sufficient (it breaks the resolution).
+- hypothesis: A weaker or contained-only plasticity rate would let the resolution survive and the classes cross, so it is just under-parameterized.
+  excluded_by: Making plasticity vanish in contained lesions only — so cleared lesions resolve while failing ones over-inflame — would be tuning a mechanism per outcome to force the class averages across the figure, which provided-mechanisms-only forbids. The deficit is structural (no stimulus-withdrawal resolution of M1), not a plasticity-rate value.
+falsifiability: If the over-inflammation disseminator had not appeared (no disseminating lesion reaching a high late R_GP), the structural diagnosis of the previous study would have been wrong. It did appear (8/15, mean 6.98). If the ensemble classes had then crossed (disseminating R_GP overtaking contained, or TNF/IL-10 flipping to Marino''s direction), the coupled structural step would have been the missing piece — neither happened (late 8.16 vs 3.82; ratio 0.50 vs 0.21), locating the remaining gap in stimulus-withdrawal resolution of M1.
+limitations:
+- The ensemble-averaged crossover is still not reproduced and Marino''s Fig 4B TNF/IL-10 ratio remains inverted; this study reproduces the over-inflammation disseminating lesion but not the coordinated two-class reordering.
+- Reversible polarization, while it enables the disseminator, erases the contained-lesion resolution macro-rgp-crossover recovered, because cleared lesions lock into pure M1 — a genuine mechanistic tension, not an artifact.
+- The study does not implement stimulus-withdrawal resolution of M1 (inflammation winding down once antigen clears), which it identifies as the remaining requirement; adding it is a larger model-class change, outside scope.
+- All five mechanisms run at neutral defaults, deliberately not tuned (and not made outcome-conditional) to produce the crossover; the study reports what they give.
+- Model time is uncalibrated; a single grid size (30) is shown; the R_MP per-cell cap (50) bounds but does not create the high contained R_GP, which reflects genuine strong M1 polarization of cleared lesions.
+discovery_implications:
+  followup_study_proposals:
+  - id: continuous-polarization-state-with-stimulus-withdrawal-resolution
+    title: Continuous, history-dependent polarization with stimulus-withdrawal resolution
+    motivation: This study localizes the crossover's remaining requirement to a model-class step — the shared binary gate-and-flip plasticity cannot move the two outcome classes in opposite directions at once. A follow-up would replace the discrete M1/M2 commitment with a continuous polarization state that integrates each macrophage's signaling history (a reduced STAT1/NF-κB/STAT3 analog of Marino's ODE macrophage) and resolves toward rest when the bacterial stimulus is withdrawn, then re-run the sweep to test whether disseminating lesions can climb while contained lesions resolve — the coordinated divergence Fig 4A shows.
+    mechanism: Replace the gate-and-flip polarization with a continuous R_MP state per macrophage that relaxes with signaling history and decays toward rest without antigen, so cleared lesions resolve and failing lesions over-inflame in the same window.
+report:
+  verdict: qualified
+  confidence: medium
+  evidence_quality: literature-matched
+  caveat: The study reproduces the over-inflammation disseminating lesion for the first time (8/15 disseminating granulomas late R_GP > 1) but not the ensemble crossover, because reversible plasticity also prevents contained/cleared lesions from resolving; the remaining gap is stimulus-withdrawal resolution of M1, a model-class step, not another switch or a tuned parameter.
+  main_insight: Completing the load → TNF → NF-κB → R_GP chain and unlocking polarization reproduces Marino's over-inflammation disseminating lesion — absent in all three earlier studies — but still not the crossover, because the same plasticity makes cleared lesions lock pure-M1 and rise instead of resolve; the crossover needs two opposite-signed behaviours at once and the documented binary mechanisms share machinery that pulls both classes the same way, so closing the gap is a continuous history-dependent polarization step, not a missing switch.
+embed_visualizations:
+- name: full-chain-crossover-decision
+  view: decision
+  url: workspace/reports/figures/load-driven-tnf-reversible-polarization/full_chain_crossover.html
+  description: R_GP(t) and M1-fraction(t) for contained vs disseminating with all five mechanisms on — the over-inflammation disseminator is reproduced (8/15 disseminating over-inflamed) but contained lesions rise too, so the classes still do not cross.
+verdict: qualified

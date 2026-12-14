@@ -2,7 +2,7 @@ schema_version: 2
 name: repro-macrophage-polarization
 title: Reproducing Marino et al. 2015 — macrophage polarization drives granuloma outcome
 created: '2026-12-12'
-status: planning
+status: running
 question: Can the central figures of Marino et al. (2015) — the granuloma polarization ratio R_GP dynamics
   separating contained vs. disseminating lesions (Fig 4, Fig 3), the NF-kB/STAT signal-activation-interval
   effect on outcome (Fig 7), and the spatial pSTAT1/pSTAT3 pattern vs. NHP (Fig 2) — be reproduced as
@@ -57,33 +57,335 @@ description: 'Figure-reproduction investigation for `marino2015macrophage`. Goal
   - **`macro-fig2-spatial-validation`** — Fig 2 — spatial polarization vs NHP (Fig 2)
 
 
-  Status: **design stage** — paper registered as a Resource; no composite built or run yet. See `workspace/notes/reuse-and-new-modules.md`.
-  Build each study via /model-build.
+  ## Results — qualified reproduction
+
+
+  The composite was built (`viva-gransim` lattice ABM + Lipniacki NF-kB signaling, coupled across scales) and
+  run. Headline: **Fig 7 proximal step reproduces robustly** (NF-kB -> M1, p < 1e-6); the **distal signal ->
+  containment step is borderline/intrinsic** (p ~ 0.06-0.11; three provided containment mechanisms each help
+  both arms, so none sharpens it).
+
+
+  **Fig 4A (R_GP dynamics) — a four-study mechanistic ladder** (full synthesis in
+  [`reports/rgp-crossover-arc.md`](reports/rgp-crossover-arc.md)):
+
+
+  1. `macro-rgp-dynamics` — reproduces the **association** (contained carry higher R_GP, p ~ 3e-3); at a fixed
+  signal R_GP does not separate outcomes (p ~ 0.40), so its predictive power is signal-mediated.
+
+  2. `macro-rgp-crossover` — the IL-10/STAT3 arm reproduces the **contained-lesion resolution** (R_GP 1.03 ->
+  0.64) but not the crossover; localizes the gap to the missing dynamic TNF -> NF-kB drive.
+
+  3. `tnf-driven-nfkb-crossover` — the dynamic drive is live but still no crossover (verdict refuted); deeper
+  cause: load does not drive TNF (M2-dominance) and polarization is a one-way commitment.
+
+  4. `load-driven-tnf-reversible-polarization` — completing the load -> TNF -> NF-kB chain + reversible
+  polarization reproduces the **over-inflammation disseminating lesion** (8/15, first time) but still not the
+  ensemble crossover: the same plasticity prevents cleared lesions from resolving.
+
+
+  **Conclusion:** the crossover needs two opposite-signed behaviours at once (disseminating R_GP up + contained
+  down); the documented binary gate-and-flip mechanisms reproduce each half in isolation but share plasticity
+  machinery that pulls both classes the same way. Closing the gap is a **model-class step** — a continuous,
+  history-dependent polarization state with stimulus-withdrawal resolution — not another switch. No mechanism
+  was tuned to force a figure. Still open: Fig 2 (spatial) and the Fig 7 signal-INTERVAL sweep.
 
   '
-studies: []
+studies:
+- macro-nfkb-signal-interval
+- macro-multiscale-granuloma-outcome
+- macro-clearance-containment
+- macro-carrying-capacity-containment
+- macro-fixed-count-killing-coupling
+- macro-rgp-dynamics
+- macro-rgp-crossover
+- tnf-driven-nfkb-crossover
+- load-driven-tnf-reversible-polarization
+- continuous-polarization-crossover
+- continuous-polarization-calibration
 executive:
   what_is_this: 'A figure-reproduction investigation: rebuild the model of marino2015macrophage as a process-bigraph
     composite that reuses existing viva- simulators, then check it against the paper''s central figures.'
-  verdict: Reproduction scaffolded; paper registered as a Resource; no composite built or run yet.
+  verdict: 'Qualified reproduction. The GranSim-style lattice ABM was built (viva-gransim) and composed with
+    the Lipniacki NF-kB signaling layer across scales. Marino Fig 7 reproduces at the proximal step — NF-kB
+    robustly controls M1 polarization (M1 fraction p < 1e-6) — while the distal signal -> containment step is
+    a strong but borderline, intrinsic trend (p ~ 0.06-0.11); three provided containment mechanisms
+    (clearance, carrying capacity, fixed-count killing) each help BOTH arms, so none sharpens it. For Fig 4A
+    (R_GP dynamics) a five-study mechanistic ladder reproduced the association, the contained-lesion
+    resolution, and the over-inflammation disseminating lesion, but the four binary gate-and-flip studies never
+    flipped the outcome-class ordering (contained R_GP stayed above disseminating in every arm). The fifth
+    study supplies the model-class step the ladder localized — a continuous, history-dependent polarization
+    state with antigen-gated stimulus-withdrawal resolution — and for the first time flips the late ordering
+    (disseminating R_GP 4.52 > contained 1.06; 45/50 disseminating lesions over-inflamed, Fig 4B direction
+    right), confirming the crossover is a continuous model-class property no binary switch could produce. But a
+    neutral parameterization overshoots (contained lesions resolve so completely they lose the high EARLY R_GP),
+    and a sixth study (continuous-polarization-calibration) then shows the full Fig 4A trajectory is NOT
+    reachable by calibration either: a pre-registered 27-cell principled grid (response rate x stimulus scale x
+    a new hysteresis knob), held-out validated, yields 0 passes, with the early association failing in all 27
+    cells. The residual gap is STRUCTURAL, not parametric — the load -> TNF -> drive coupling that makes the
+    late over-inflammation makes failing lesions read a high R_GP from the start, so R_GP is burden-coupled, the
+    opposite sign of Marino''s early association. The honest endpoint: the continuous model class reproduces the
+    crossover''s DIRECTION (late over-inflamed disseminator) but not its full trajectory, and closing the gap
+    needs a model redesign (R_GP driven by the signaling state, not bacterial burden), not more fitting. No
+    mechanism was tuned to force a figure. See reports/rgp-crossover-arc.md.'
   verdict_status: in-progress
   decisions_needed:
-  - GranSim-style **host-immunity lattice ABM** (100x100 grid, 20um microcompartments, macrophage states
-    M0/M1/M2/M1M2 + T cells, chemotaxis). No catalog simulator reproduces GranSim; recommended path is
-    to wrap the Kirschner-lab GranSim C++ engine as `viva-gransim` rather than approximate with viva-cpm/viva-artistoo
-    (Potts != microcompartment agents).
+  - 'Redesign R_GP to be driven by the signaling state, not bacterial burden (a fuller reduced-ODE macrophage).
+    The sixth study (continuous-polarization-calibration) closed the calibration question: a pre-registered
+    27-cell grid (polar_relax x polar_stim_k x a new hysteresis knob polar_decay_frac), held-out validated,
+    reproduces NONE of the full Fig 4A trajectory (0/27 pass; the early association fails in every cell),
+    because R_GP in the antigen-gated ABM is burden-coupled — the same load -> TNF -> drive mechanism that
+    makes the late over-inflammation makes failing lesions read a high R_GP from the start, the opposite sign
+    of Marino''s early association. So the gap is structural, not a parameter. The open decision is whether to
+    build the redesign: make macrophage polarization and its RESOLUTION track the cytokine-driven
+    STAT1/NF-kB/STAT3 balance (a resolution signal that is NOT bacterial antigen), decoupling R_GP from load so
+    that soon-to-be-contained strong-early-responder lesions carry the higher early R_GP — tested without
+    tuning to the figure. This is a model-class redesign, beyond both the provided-mechanisms arc and fitting.'
+  computed_verdict_status: in-progress
+  computed_acceptance:
+    criteria: []
+    unmet: []
+    diverges_from_authored: false
 scientific_argument:
   main_claim: Macrophage polarization ratio dynamics and the signal-interval -> outcome effect of Marino
     et al. can be reproduced by a viva composite reusing viva-multiscale-nfkb + viva-tellurium + viva-fipy
     over a GranSim lattice ABM.
-  evidence_for: []
-  evidence_against: []
+  evidence_for:
+  - 'Proximal Fig 7 step reproduced robustly: NF-kB activation controls M1 polarization across scales
+    (multiscale composite, 24-seed ensemble; M1 fraction 0.848 vs 0.583, Mann-Whitney p < 1e-6, no overlap).'
+  - 'Fig 4A association reproduced (macro-rgp-dynamics): contained granulomas carry a higher, M1-biased R_GP
+    (pooled median 2.82 vs 1.50, one-sided p ~ 3e-3), honouring Marino''s threshold of 1.'
+  - 'Fig 4A contained-lesion resolution reproduced (macro-rgp-crossover): the documented IL-10/STAT3 arm makes
+    the contained group''s R_GP resolve downward over time (1.03 -> 0.64).'
+  - 'Fig 4A over-inflammation disseminating lesion reproduced for the first time
+    (load-driven-tnf-reversible-polarization): completing the load -> TNF -> NF-kB -> R_GP chain + reversible
+    polarization gives 8/15 disseminating granulomas a high M1-biased late R_GP (mean ~7).'
+  - 'Fig 4A late ORDERING flipped for the first time (continuous-polarization-crossover): a continuous,
+    history-dependent polarization state with antigen-gated stimulus-withdrawal resolution makes disseminating
+    lesions carry a HIGHER late R_GP than contained ones (4.52 vs 1.06; 45/50 disseminating over-inflamed; Fig
+    4B TNF/IL-10 direction right), the ordering no binary mechanism in the four prior studies could move -
+    confirming the crossover is a continuous model-class property.'
+  - 'Sterilization dose-response (sibling investigation lever) is clean (p = 8.1e-7); these confirm the ABM
+    substrate behaves as designed.'
+  evidence_against:
+  - 'Distal Fig 7 step is borderline/intrinsic: signal -> containment is a strong but non-significant trend
+    (p ~ 0.059 at n=24; ~0.09-0.11 with carrying capacity; weakened to ~0.20 by fixed-count killing). Three
+    provided containment mechanisms each contain BOTH arms, so none sharpens the polarization -> outcome contrast
+    -- the borderline-ness is intrinsic to the NF-kB-gated coupling steepness, a modeling choice.'
+  - 'Fig 4A FULL crossover shape not reproduced in full: across the four binary gate-and-flip studies the
+    outcome-class ordering never flipped (contained R_GP stayed above disseminating in every arm). The fifth
+    study (continuous state) flips the late ordering but OVERSHOOTS — contained lesions resolve so completely
+    they lose the high EARLY R_GP, so there is no contained-above-then-below crossover (the disseminating-above
+    ordering holds from the start), and containment weakens to 10/60 (still signal-monotone). The full Fig 4A
+    trajectory is reproduced in direction, not in full, at neutral parameters.'
+  - 'Fig 4A full trajectory NOT reachable by calibration either (continuous-polarization-calibration): a
+    pre-registered 27-cell principled grid (polar_relax x polar_stim_k x a new hysteresis knob
+    polar_decay_frac), each cell scored on a 60-granuloma ensemble, held-out validated, yields 0 passes; the
+    early association (contained R_GP > disseminating early) fails in all 27 cells and on held-out seeds.
+    Hysteresis recovers containment but cannot flip the early ordering. The gap is structural, not parametric:
+    R_GP is burden-coupled (load -> TNF -> drive makes failing lesions read high from the start), so it has the
+    opposite sign of Marino''s early association; closing it needs a model redesign, not fitting.'
+  - 'R_GP carries no outcome information independent of the input signal: at a fixed signal it does not separate
+    contained from disseminating (p ~ 0.40), so its predictive power is entirely signal-mediated.'
   key_figures:
   - marino2015macrophage Fig 4 (R_GP dynamics, contained vs disseminated)
   - marino2015macrophage Fig 3 (CFU vs R_GP)
   - marino2015macrophage Fig 7 (signal activation interval -> outcome)
   - marino2015macrophage Fig 2 (spatial pSTAT1/pSTAT3 vs NHP)
   caveats:
-  - Scaffolded only — no composite built or run yet.
-  - Source PDF is paywalled; figure inventory taken from open full-text HTML.
-  - Lattice ABM (GranSim) is a new module with no catalog equivalent.
+  - 'viva-gransim is a clean-room --reproduce of GranSim (the real engine is not publicly buildable: binary
+    only, Ubuntu 10.04/12.04), not the upstream binary; a single grid size (30) and model-time (uncalibrated
+    to Marino''s days) are used throughout.'
+  - 'Fig 2 (spatial pSTAT1/pSTAT3 vs NHP) and the full Fig 7 signal-INTERVAL sweep are not yet reproduced; the
+    signal axis is modelled as NF-kB activation MAGNITUDE, not the activation-interval delta Marino sweeps.'
+  - 'The R_GP arc reaches a continuous history-dependent polarization state that flips the Fig 4A late ordering
+    for the first time (continuous-polarization-crossover) but overshoots, and calibration cannot close the
+    rest (continuous-polarization-calibration: 0/27 grid cells, held-out validated). The full Fig 4A trajectory
+    needs a model redesign (R_GP driven by the signaling state, not bacterial burden), an open decision beyond
+    both the provided-mechanisms arc and parameter fitting.'
+  - Source PDF is paywalled; figure inventory taken from open full-text HTML; public repos stay cite-only.
+decision_log:
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-f76890903c
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T00:07:00+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-08bc9a94ce
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T00:07:00+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-c952e9ff2f
+  consequence: generation:interpret_finding
+  rationale: 'interpret_finding -> error: no study.yaml for ''repro-macrophage-polarization'''
+  result: error
+  at: '2026-12-13T00:07:00+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-8eb4e732ad
+  consequence: generation:resolve_decision
+  rationale: 'resolve_decision -> stop: budget_exhausted'
+  result: stop
+  at: '2026-12-13T00:07:00+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-215795b423
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T02:42:27+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-89e01fdddb
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T02:42:27+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-092f2b5897
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T02:42:27+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-f76890903c
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T02:42:27+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-08bc9a94ce
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T02:42:27+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-c952e9ff2f
+  consequence: generation:interpret_finding
+  rationale: 'interpret_finding -> stop: budget_exhausted'
+  result: stop
+  at: '2026-12-13T02:42:27+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-bb3b6d4087
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:09:07+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-215795b423
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:09:07+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-c81d2d4866
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:09:07+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-fb70a95761
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:09:07+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-e9293dc852
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:09:07+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-cb874ee166
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:09:07+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-f76890903c
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:09:07+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-89e01fdddb
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:09:07+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-092f2b5897
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:09:07+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-d523165224
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:09:07+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-053e42d181
+  consequence: generation:interpret_finding
+  rationale: interpret_finding -> applied
+  result: applied
+  at: '2026-12-13T17:09:07+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-c952e9ff2f
+  consequence: generation:interpret_finding
+  rationale: 'interpret_finding -> error: no study.yaml for ''repro-macrophage-polarization'''
+  result: error
+  at: '2026-12-13T17:09:07+00:00'
+- policy_version: '1'
+  actor: orchestrator
+  input_hashes: []
+  target: gr-08bc9a94ce
+  consequence: generation:interpret_finding
+  rationale: 'interpret_finding -> stop: budget_exhausted'
+  result: stop
+  at: '2026-12-13T17:09:07+00:00'

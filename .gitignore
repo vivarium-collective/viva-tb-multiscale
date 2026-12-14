@@ -21,6 +21,13 @@
 investigations/*/runs.db
 investigations/*/viz/
 investigations/*/.run.lock
+# Nested studies layout — run outputs are regenerated from study.yaml + sims/.
+# study.yaml, sims/, data/.keep are tracked; runs.db + zarr stores + rendered viz are not.
+workspace/studies/*/runs.db
+workspace/studies/*/runs.db-shm
+workspace/studies/*/runs.db-wal
+workspace/studies/*/runs.*.zarr/
+workspace/studies/*/viz/
 __pycache__/
 *.pyc
 *.egg-info/
