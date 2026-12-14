@@ -244,5 +244,880 @@ def _render_one(address, config, runs_db, study_yaml, overrides=None):
         return _p.read_text(encoding='utf-8', errors='replace')
     return f'<p style="color:#6b7280">unsupported figure type: {address}</p>'
 
+# ## Study: NF-κB signal activation interval vs TNF (Marino Fig 7, signaling scale) (`macro-nfkb-signal-interval`)
+#
+# **Question.** Does the reused Lipniacki 2004 NF-κB model (via viva-tellurium) reproduce TNF-driven nuclear NF-κB activation — the signaling-scale substrate of Marino 2015 Fig 7, where the NF-κB signal activation interval predicts granuloma outcome?
+#
+# **Objective.** Run the reuse-only nfkb_signaling composite with TNF on vs off and show that nuclear NF-κB activates (rises and oscillates) only under TNF, establishing the signaling building block before the granuloma-scale lattice ABM is added.
+#
+# **Claim.** The reused Lipniacki (2004) NF-κB model, wrapped via viva-tellurium with no new code, reproduces TNF-driven nuclear NF-κB activation — a ~29× rise under TNF versus a flat control without it — establishing the signaling-scale substrate that underlies the NF-κB signal-activation interval of Marino et al. (2015) Fig 7.
+
+# ### Parameters
+#
+# | simulation | composite | steps | params |
+# | --- | --- | --- | --- |
+# | `nfkb_signaling` | `viva_tb_multiscale.composites.nfkb_signaling.nfkb_signaling` | 0 | — |
+#
+# Declared parameter sets (`study.yaml` variants):
+#
+# - **tnf-off** — `tnf=0.0`
+
+# ### The model & its parameters
+#
+# Each composite is a process-bigraph *document* — named processes wired by `inputs`/`outputs` ports over shared stores. Below, each composite shows what it does, then a **parameter cell** with its tunable knobs (the current default and what each one means). Edit any value, then re-run the **Run** section to rebuild and re-simulate with your changes.
+
+# **The model — `viva_tb_multiscale.composites.nfkb_signaling.nfkb_signaling`**
+#
+# Reused Lipniacki 2004 NF-kB signaling (viva-tellurium) driven by TNF: nuclear NF-kB activation dynamics underlying Marino 2015 Fig 7 (NF-kB signal activation interval -> granuloma outcome). Reuse-only; no new module.
+
+# === Parameters — edit any value, then re-run from the Run cell below ===
+# Each entry is the composite's current default; the comment explains it.
+ov_viva_tb_multiscale_composites_nfkb_signaling_nfkb_signaling = {
+    'tnf'     : 1.0,   # TNF stimulus (the SBML's TNF_R parameter); 0.0 = none, 1.0 = on.
+    'interval': 180.0,   # Emit/step interval in seconds.
+}
+
+# ### Run
+#
+# _Set `STEPS`, then run. Each composite is built live from its (edited) spec above and run; a composite whose module processes aren't implemented yet reports the error instead of crashing. Set `RERUN = False` to skip re-simulating._
+
+# === Study: macro-nfkb-signal-interval ===
+STUDY = 'macro-nfkb-signal-interval'
+STUDY_DIR = REPO / 'workspace/studies' / STUDY
+STUDY_YAML = str(STUDY_DIR / "study.yaml")
+RUNS_DB = str(STUDY_DIR / "runs.db")
+
+# This study has no *recorded* runs yet. RERUN builds its declared
+# composite(s) live and runs them; a composite whose module processes
+# are not implemented yet reports the error instead of crashing.
+STEPS_nfkb_signaling = 100
+INTERVAL_nfkb_signaling = 1.0
+
+if RERUN:
+    from process_bigraph import Composite
+    try:
+        with quiet():  # keep per-step stdout out of the notebook
+            _ov = ov_viva_tb_multiscale_composites_nfkb_signaling_nfkb_signaling if 'ov_viva_tb_multiscale_composites_nfkb_signaling_nfkb_signaling' in dir() else None  # edits from the panel cell, if any
+            spec_viva_tb_multiscale_composites_nfkb_signaling_nfkb_signaling = materialize_composite('viva_tb_multiscale.composites.nfkb_signaling.nfkb_signaling', _ov)
+            _comp = Composite({'state': spec_viva_tb_multiscale_composites_nfkb_signaling_nfkb_signaling['state']}, core=core)
+            _comp.run(STEPS_nfkb_signaling)
+        print('ran', 'nfkb_signaling', f'(viva_tb_multiscale.composites.nfkb_signaling.nfkb_signaling) for', STEPS_nfkb_signaling, 'steps')
+    except Exception as _e:
+        print(f"nfkb_signaling not runnable yet: {type(_e).__name__}: {_e}")
+else:
+    print("RERUN=False — not re-simulating.")
+
+# ## Study: NF-κB signal → granuloma outcome, across scales (Marino Fig 7) (`macro-multiscale-granuloma-outcome`)
+#
+# **Question.** Does the molecular-scale NF-κB signal, coupled through macrophage polarization, determine granuloma outcome — reproducing Marino 2015 Fig 7 as a multiscale statement where TNF-driven NF-κB activation tips M1/M2 balance and thus containment vs dissemination?
+#
+# **Objective.** Run the multiscale_granuloma composite (Lipniacki NF-κB via viva-tellurium → activation adapter → GranSim granuloma ABM via viva-gransim) with TNF on vs off, and show that only the TNF-driven NF-κB signal produces M1-dominant polarization and contains the infection, while its absence yields an M2-skewed, disseminating lesion.
+#
+# **Claim.** Coupled across scales (Lipniacki NF-κB → activation adapter → GranSim ABM), the molecular NF-κB signal robustly controls macrophage M1/M2 polarization — the proximal mechanism of Marino 2015 Fig 7 — and shifts the granuloma toward containment; across a 24-seed ensemble the downstream signal→containment effect is a strong directional trend (median bacterial load ~22× lower under TNF) that stays just shy of significance (one-sided MWU p=0.059) because both arms carry a heavy tail of stochastic early escape.
+
+# ### Parameters
+#
+# | simulation | composite | steps | params |
+# | --- | --- | --- | --- |
+# | `multiscale_granuloma` | `viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma` | 0 | — |
+#
+# Declared parameter sets (`study.yaml` variants):
+#
+# - **tnf-off** — `tnf=0.0`
+
+# ### The model & its parameters
+#
+# Each composite is a process-bigraph *document* — named processes wired by `inputs`/`outputs` ports over shared stores. Below, each composite shows what it does, then a **parameter cell** with its tunable knobs (the current default and what each one means). Edit any value, then re-run the **Run** section to rebuild and re-simulate with your changes.
+
+# **The model — `viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma`**
+#
+# Marino 2015 Fig 7 ACROSS SCALES: Lipniacki NF-κB signaling (viva-tellurium) → activation adapter → GranSim granuloma ABM (viva-gransim). TNF drives NF-κB activation, which tips M1/M2 polarization and decides containment vs dissemination. Reuse-only coupling; no new simulator.
+
+# === Parameters — edit any value, then re-run from the Run cell below ===
+# Each entry is the composite's current default; the comment explains it.
+ov_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma = {
+    'tnf'                : 1.0,   # TNF stimulus to NF-κB (SBML TNF_R); 0.0 none, 1.0 on. The single upstream driver.
+    'grid_size'          : 30,   # Granuloma lattice edge (compartments)
+    'seed'               : 1,   # Granuloma RNG seed
+    'oxygen'             : 1.0,   # Tissue oxygen 1 normoxic..0 anoxic
+    'drug_kill'          : 0.0,   # Lumped antibiotic kill 0..1/tick
+    'nfkb_interval'      : 180.0,   # NF-κB signaling step (shared model-time units). The Lipniacki NF-κB model needs ~2e4 units to reach its activated plateau, so run the composite for ~21600 units.
+    'gran_interval'      : 360.0,   # Granuloma readout step (shared model-time units); ~60 readouts over a 21600-unit run
+    'abm_steps_per_tick' : 6,   # ABM micro-steps advanced per granuloma readout. Timescale separation: ~360 ABM steps over the 21600-unit signaling run, the window where the M1/M2 balance decides the outcome.
+    'ext_clearance'      : 0.0,   # Basal per-tick clearance of free extracellular Mtb (0 = off). Dampens the stochastic early-escape tail; used by the clearance follow-up study to test whether signal→containment becomes significant.
+    'carrying_capacity'  : 0.0,   # Per-compartment extracellular-Mtb carrying capacity (GranSim; Sershen 2016 K≈220). 0 = off. >0 bounds the stochastic-escape tail via logistic growth while preserving the M1-killing lever.
+    'fixed_count_killing': False,   # GranSim fixed-count killing (Sershen 2016 Table 2: M1 ≤10, resting ≤2 bacteria/tick). False = fractional. True makes containment density-dependent on M1 count.
+}
+
+# ### Run
+#
+# _Set `STEPS`, then run. Each composite is built live from its (edited) spec above and run; a composite whose module processes aren't implemented yet reports the error instead of crashing. Set `RERUN = False` to skip re-simulating._
+
+# === Study: macro-multiscale-granuloma-outcome ===
+STUDY = 'macro-multiscale-granuloma-outcome'
+STUDY_DIR = REPO / 'workspace/studies' / STUDY
+STUDY_YAML = str(STUDY_DIR / "study.yaml")
+RUNS_DB = str(STUDY_DIR / "runs.db")
+
+# This study has no *recorded* runs yet. RERUN builds its declared
+# composite(s) live and runs them; a composite whose module processes
+# are not implemented yet reports the error instead of crashing.
+STEPS_multiscale_granuloma = 100
+INTERVAL_multiscale_granuloma = 1.0
+
+if RERUN:
+    from process_bigraph import Composite
+    try:
+        with quiet():  # keep per-step stdout out of the notebook
+            _ov = ov_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma if 'ov_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma' in dir() else None  # edits from the panel cell, if any
+            spec_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma = materialize_composite('viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma', _ov)
+            _comp = Composite({'state': spec_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma['state']}, core=core)
+            _comp.run(STEPS_multiscale_granuloma)
+        print('ran', 'multiscale_granuloma', f'(viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma) for', STEPS_multiscale_granuloma, 'steps')
+    except Exception as _e:
+        print(f"multiscale_granuloma not runnable yet: {type(_e).__name__}: {_e}")
+else:
+    print("RERUN=False — not re-simulating.")
+
+# ## Study: Does extracellular clearance rescue the signal→containment link? (`macro-clearance-containment`)
+#
+# **Question.** The capstone study found the distal NF-κB-signal→granuloma-containment link only a borderline trend (one-sided MWU p=0.059 at n=24), limited by a heavy tail of stochastic early extracellular escape. Does adding a basal extracellular-Mtb clearance mechanism — innate/drainage removal of free bacteria, applied symmetrically to both TNF arms — dampen that tail and let the containment contrast clear significance?
+#
+# **Objective.** Run the multiscale_granuloma composite TNF-on vs TNF-off at a sweep of ext_clearance levels (0, 0.01, 0.02, 0.03, 0.05 per tick), 24 seeds/arm, and map how the escape tail and the signal→containment contrast trade off against clearance strength. The mechanism was explicitly approved by the expert; the pre-registered test level is 0.05 (≈2.5× the 0.02/tick free-growth rate), chosen a priori, not swept to a target.
+#
+# **Claim.** The proposed extracellular-clearance fix does NOT rescue the signal→containment link: across a 24-seed, five-level sweep, the clearance that removes the stochastic escape tail does so by containing BOTH TNF arms, collapsing the contrast (off/on median ratio 21.6×→~1×) and worsening the rank test (p 0.059→0.18) rather than sharpening it. This refutes the rescue hypothesis and shows the capstone's borderline significance is an irreducible escape-vs-signal coupling, not a removable nuisance tail.
+
+# ### Parameters
+#
+# | simulation | composite | steps | params |
+# | --- | --- | --- | --- |
+# | `multiscale_no_clearance` | `viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma` | 0 | ext_clearance=0.0 |
+#
+# Declared parameter sets (`study.yaml` variants):
+#
+# - **clearance-0.05** — `ext_clearance=0.05`
+
+# ### The model & its parameters
+#
+# Each composite is a process-bigraph *document* — named processes wired by `inputs`/`outputs` ports over shared stores. Below, each composite shows what it does, then a **parameter cell** with its tunable knobs (the current default and what each one means). Edit any value, then re-run the **Run** section to rebuild and re-simulate with your changes.
+
+# **The model — `viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma`**
+#
+# Marino 2015 Fig 7 ACROSS SCALES: Lipniacki NF-κB signaling (viva-tellurium) → activation adapter → GranSim granuloma ABM (viva-gransim). TNF drives NF-κB activation, which tips M1/M2 polarization and decides containment vs dissemination. Reuse-only coupling; no new simulator.
+
+# === Parameters — edit any value, then re-run from the Run cell below ===
+# Each entry is the composite's current default; the comment explains it.
+ov_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma = {
+    'tnf'                : 1.0,   # TNF stimulus to NF-κB (SBML TNF_R); 0.0 none, 1.0 on. The single upstream driver.
+    'grid_size'          : 30,   # Granuloma lattice edge (compartments)
+    'seed'               : 1,   # Granuloma RNG seed
+    'oxygen'             : 1.0,   # Tissue oxygen 1 normoxic..0 anoxic
+    'drug_kill'          : 0.0,   # Lumped antibiotic kill 0..1/tick
+    'nfkb_interval'      : 180.0,   # NF-κB signaling step (shared model-time units). The Lipniacki NF-κB model needs ~2e4 units to reach its activated plateau, so run the composite for ~21600 units.
+    'gran_interval'      : 360.0,   # Granuloma readout step (shared model-time units); ~60 readouts over a 21600-unit run
+    'abm_steps_per_tick' : 6,   # ABM micro-steps advanced per granuloma readout. Timescale separation: ~360 ABM steps over the 21600-unit signaling run, the window where the M1/M2 balance decides the outcome.
+    'ext_clearance'      : 0.0,   # Basal per-tick clearance of free extracellular Mtb (0 = off). Dampens the stochastic early-escape tail; used by the clearance follow-up study to test whether signal→containment becomes significant.
+    'carrying_capacity'  : 0.0,   # Per-compartment extracellular-Mtb carrying capacity (GranSim; Sershen 2016 K≈220). 0 = off. >0 bounds the stochastic-escape tail via logistic growth while preserving the M1-killing lever.
+    'fixed_count_killing': False,   # GranSim fixed-count killing (Sershen 2016 Table 2: M1 ≤10, resting ≤2 bacteria/tick). False = fractional. True makes containment density-dependent on M1 count.
+}
+
+# ### Run
+#
+# _Set `STEPS`, then run. Each composite is built live from its (edited) spec above and run; a composite whose module processes aren't implemented yet reports the error instead of crashing. Set `RERUN = False` to skip re-simulating._
+
+# === Study: macro-clearance-containment ===
+STUDY = 'macro-clearance-containment'
+STUDY_DIR = REPO / 'workspace/studies' / STUDY
+STUDY_YAML = str(STUDY_DIR / "study.yaml")
+RUNS_DB = str(STUDY_DIR / "runs.db")
+
+# This study has no *recorded* runs yet. RERUN builds its declared
+# composite(s) live and runs them; a composite whose module processes
+# are not implemented yet reports the error instead of crashing.
+STEPS_multiscale_no_clearance = 100
+INTERVAL_multiscale_no_clearance = 1.0
+
+if RERUN:
+    from process_bigraph import Composite
+    try:
+        with quiet():  # keep per-step stdout out of the notebook
+            _ov = ov_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma if 'ov_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma' in dir() else None  # edits from the panel cell, if any
+            spec_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma = materialize_composite('viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma', _ov)
+            _comp = Composite({'state': spec_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma['state']}, core=core)
+            _comp.run(STEPS_multiscale_no_clearance)
+        print('ran', 'multiscale_no_clearance', f'(viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma) for', STEPS_multiscale_no_clearance, 'steps')
+    except Exception as _e:
+        print(f"multiscale_no_clearance not runnable yet: {type(_e).__name__}: {_e}")
+else:
+    print("RERUN=False — not re-simulating.")
+
+# ## Study: Does GranSim's carrying capacity resolve the borderline containment link? (`macro-carrying-capacity-containment`)
+#
+# **Question.** The capstone found the distal NF-κB-signal→containment link only a borderline trend (p≈0.06), limited by a heavy tail of stochastic early extracellular escape. Reading the GranSim literature identified the mechanism our reproduction omitted: a per-compartment Mtb carrying capacity with logistic growth (Sershen 2016 Table 2 K≈220, Eq 5; Segovia-Juárez 2004). Does adding it bound the escape tail, and does removing that artifact push signal→containment to significance?
+#
+# **Objective.** Run the capstone TNF on-vs-off contrast at carrying_capacity ∈ {0 (off, reproduces the capstone), 220 (the GranSim value)}, 40 seeds/arm, and measure (1) the escape tail (maxima, escapes) and (2) the signal→containment rank test at each cap level. The carrying capacity is a PROVIDED mechanism (published GranSim rule), so adding it respects provided-mechanisms-only.
+#
+# **Claim.** GranSim's per-compartment carrying capacity is the real mechanism behind the stochastic-escape tail — adding it (K=220) bounds the runaway loads by >10× (maxima 32850/53588 → 3084/3962) while preserving the polarization signal's lever (TNF-off still 5.0× worse than on; M1 robust, p≈7e-15). But removing that artifact does NOT rescue the distal link: matched at n=40 both arms are non-significant (no-cap p=0.090, cap p=0.109). The capstone's borderline signal→containment is therefore INTRINSIC — a property of the NF-κB-gated polarization→outcome mapping, not the escape artifact.
+
+# ### Parameters
+#
+# | simulation | composite | steps | params |
+# | --- | --- | --- | --- |
+# | `multiscale_no_cap` | `viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma` | 0 | carrying_capacity=0.0 |
+#
+# Declared parameter sets (`study.yaml` variants):
+#
+# - **carrying-capacity-220** — `carrying_capacity=220.0`
+
+# ### The model & its parameters
+#
+# Each composite is a process-bigraph *document* — named processes wired by `inputs`/`outputs` ports over shared stores. Below, each composite shows what it does, then a **parameter cell** with its tunable knobs (the current default and what each one means). Edit any value, then re-run the **Run** section to rebuild and re-simulate with your changes.
+
+# **The model — `viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma`**
+#
+# Marino 2015 Fig 7 ACROSS SCALES: Lipniacki NF-κB signaling (viva-tellurium) → activation adapter → GranSim granuloma ABM (viva-gransim). TNF drives NF-κB activation, which tips M1/M2 polarization and decides containment vs dissemination. Reuse-only coupling; no new simulator.
+
+# === Parameters — edit any value, then re-run from the Run cell below ===
+# Each entry is the composite's current default; the comment explains it.
+ov_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma = {
+    'tnf'                : 1.0,   # TNF stimulus to NF-κB (SBML TNF_R); 0.0 none, 1.0 on. The single upstream driver.
+    'grid_size'          : 30,   # Granuloma lattice edge (compartments)
+    'seed'               : 1,   # Granuloma RNG seed
+    'oxygen'             : 1.0,   # Tissue oxygen 1 normoxic..0 anoxic
+    'drug_kill'          : 0.0,   # Lumped antibiotic kill 0..1/tick
+    'nfkb_interval'      : 180.0,   # NF-κB signaling step (shared model-time units). The Lipniacki NF-κB model needs ~2e4 units to reach its activated plateau, so run the composite for ~21600 units.
+    'gran_interval'      : 360.0,   # Granuloma readout step (shared model-time units); ~60 readouts over a 21600-unit run
+    'abm_steps_per_tick' : 6,   # ABM micro-steps advanced per granuloma readout. Timescale separation: ~360 ABM steps over the 21600-unit signaling run, the window where the M1/M2 balance decides the outcome.
+    'ext_clearance'      : 0.0,   # Basal per-tick clearance of free extracellular Mtb (0 = off). Dampens the stochastic early-escape tail; used by the clearance follow-up study to test whether signal→containment becomes significant.
+    'carrying_capacity'  : 0.0,   # Per-compartment extracellular-Mtb carrying capacity (GranSim; Sershen 2016 K≈220). 0 = off. >0 bounds the stochastic-escape tail via logistic growth while preserving the M1-killing lever.
+    'fixed_count_killing': False,   # GranSim fixed-count killing (Sershen 2016 Table 2: M1 ≤10, resting ≤2 bacteria/tick). False = fractional. True makes containment density-dependent on M1 count.
+}
+
+# ### Run
+#
+# _Set `STEPS`, then run. Each composite is built live from its (edited) spec above and run; a composite whose module processes aren't implemented yet reports the error instead of crashing. Set `RERUN = False` to skip re-simulating._
+
+# === Study: macro-carrying-capacity-containment ===
+STUDY = 'macro-carrying-capacity-containment'
+STUDY_DIR = REPO / 'workspace/studies' / STUDY
+STUDY_YAML = str(STUDY_DIR / "study.yaml")
+RUNS_DB = str(STUDY_DIR / "runs.db")
+
+# This study has no *recorded* runs yet. RERUN builds its declared
+# composite(s) live and runs them; a composite whose module processes
+# are not implemented yet reports the error instead of crashing.
+STEPS_multiscale_no_cap = 100
+INTERVAL_multiscale_no_cap = 1.0
+
+if RERUN:
+    from process_bigraph import Composite
+    try:
+        with quiet():  # keep per-step stdout out of the notebook
+            _ov = ov_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma if 'ov_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma' in dir() else None  # edits from the panel cell, if any
+            spec_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma = materialize_composite('viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma', _ov)
+            _comp = Composite({'state': spec_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma['state']}, core=core)
+            _comp.run(STEPS_multiscale_no_cap)
+        print('ran', 'multiscale_no_cap', f'(viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma) for', STEPS_multiscale_no_cap, 'steps')
+    except Exception as _e:
+        print(f"multiscale_no_cap not runnable yet: {type(_e).__name__}: {_e}")
+else:
+    print("RERUN=False — not re-simulating.")
+
+# ## Study: Does GranSim fixed-count killing sharpen the borderline containment link? (`macro-fixed-count-killing-coupling`)
+#
+# **Question.** The carrying capacity bounded the escape tail but left the distal NF-κB-signal→containment link non-significant (matched n=40 p=0.109), which macro-carrying-capacity-containment argued is intrinsic to the polarization→outcome coupling. GranSim has a second mechanism this reproduction omitted: fixed-count killing (Sershen 2016 Table 2 — a macrophage kills a fixed NUMBER of bacteria per tick, M1 ≤10, resting ≤2, not a fraction of the pool). Does adding it — which makes containment density-dependent on M1 count — sharpen the distal contrast?
+#
+# **Objective.** Run the capstone TNF on-vs-off contrast at carrying_capacity=220 with fixed_count_killing ∈ {off (fractional, reproduces the carrying-cap baseline), on}, 40 seeds/arm, and measure whether fixed-count killing pushes the signal→containment rank test below p=0.05. Fixed-count killing is a PROVIDED mechanism (published GranSim rule), so adding it respects provided-mechanisms-only.
+#
+# **Claim.** GranSim fixed-count killing is correctly implemented and robust (loads bounded, M1 polarization intact at p≈7e-15), but it does NOT rescue the distal signal→containment link — it WEAKENS it. At carrying_capacity=220, matched n=40, turning fixed-count killing on moves the rank test from p=0.109 to p=0.198 and compresses the TNF off/on load ratio from 5.0× to 1.8×, because deterministic fixed-count killing contains the TNF-off arm too (seeds contained <100 rise from 16/40 to 21/40). This is the same compression ext_clearance produced — a third mechanism confirming the distal borderline-ness is intrinsic to the polarization→outcome coupling, not a missing GranSim mechanism.
+
+# ### Parameters
+#
+# | simulation | composite | steps | params |
+# | --- | --- | --- | --- |
+# | `cap_fractional` | `viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma` | 0 | carrying_capacity=220.0, fixed_count_killing=False |
+#
+# Declared parameter sets (`study.yaml` variants):
+#
+# - **fixed-count-killing** — `carrying_capacity=220.0`, `fixed_count_killing=True`
+
+# ### The model & its parameters
+#
+# Each composite is a process-bigraph *document* — named processes wired by `inputs`/`outputs` ports over shared stores. Below, each composite shows what it does, then a **parameter cell** with its tunable knobs (the current default and what each one means). Edit any value, then re-run the **Run** section to rebuild and re-simulate with your changes.
+
+# **The model — `viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma`**
+#
+# Marino 2015 Fig 7 ACROSS SCALES: Lipniacki NF-κB signaling (viva-tellurium) → activation adapter → GranSim granuloma ABM (viva-gransim). TNF drives NF-κB activation, which tips M1/M2 polarization and decides containment vs dissemination. Reuse-only coupling; no new simulator.
+
+# === Parameters — edit any value, then re-run from the Run cell below ===
+# Each entry is the composite's current default; the comment explains it.
+ov_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma = {
+    'tnf'                : 1.0,   # TNF stimulus to NF-κB (SBML TNF_R); 0.0 none, 1.0 on. The single upstream driver.
+    'grid_size'          : 30,   # Granuloma lattice edge (compartments)
+    'seed'               : 1,   # Granuloma RNG seed
+    'oxygen'             : 1.0,   # Tissue oxygen 1 normoxic..0 anoxic
+    'drug_kill'          : 0.0,   # Lumped antibiotic kill 0..1/tick
+    'nfkb_interval'      : 180.0,   # NF-κB signaling step (shared model-time units). The Lipniacki NF-κB model needs ~2e4 units to reach its activated plateau, so run the composite for ~21600 units.
+    'gran_interval'      : 360.0,   # Granuloma readout step (shared model-time units); ~60 readouts over a 21600-unit run
+    'abm_steps_per_tick' : 6,   # ABM micro-steps advanced per granuloma readout. Timescale separation: ~360 ABM steps over the 21600-unit signaling run, the window where the M1/M2 balance decides the outcome.
+    'ext_clearance'      : 0.0,   # Basal per-tick clearance of free extracellular Mtb (0 = off). Dampens the stochastic early-escape tail; used by the clearance follow-up study to test whether signal→containment becomes significant.
+    'carrying_capacity'  : 0.0,   # Per-compartment extracellular-Mtb carrying capacity (GranSim; Sershen 2016 K≈220). 0 = off. >0 bounds the stochastic-escape tail via logistic growth while preserving the M1-killing lever.
+    'fixed_count_killing': False,   # GranSim fixed-count killing (Sershen 2016 Table 2: M1 ≤10, resting ≤2 bacteria/tick). False = fractional. True makes containment density-dependent on M1 count.
+}
+
+# ### Run
+#
+# _Set `STEPS`, then run. Each composite is built live from its (edited) spec above and run; a composite whose module processes aren't implemented yet reports the error instead of crashing. Set `RERUN = False` to skip re-simulating._
+
+# === Study: macro-fixed-count-killing-coupling ===
+STUDY = 'macro-fixed-count-killing-coupling'
+STUDY_DIR = REPO / 'workspace/studies' / STUDY
+STUDY_YAML = str(STUDY_DIR / "study.yaml")
+RUNS_DB = str(STUDY_DIR / "runs.db")
+
+# This study has no *recorded* runs yet. RERUN builds its declared
+# composite(s) live and runs them; a composite whose module processes
+# are not implemented yet reports the error instead of crashing.
+STEPS_cap_fractional = 100
+INTERVAL_cap_fractional = 1.0
+
+if RERUN:
+    from process_bigraph import Composite
+    try:
+        with quiet():  # keep per-step stdout out of the notebook
+            _ov = ov_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma if 'ov_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma' in dir() else None  # edits from the panel cell, if any
+            spec_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma = materialize_composite('viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma', _ov)
+            _comp = Composite({'state': spec_viva_tb_multiscale_composites_multiscale_granuloma_multiscale_granuloma['state']}, core=core)
+            _comp.run(STEPS_cap_fractional)
+        print('ran', 'cap_fractional', f'(viva_tb_multiscale.composites.multiscale_granuloma.multiscale_granuloma) for', STEPS_cap_fractional, 'steps')
+    except Exception as _e:
+        print(f"cap_fractional not runnable yet: {type(_e).__name__}: {_e}")
+else:
+    print("RERUN=False — not re-simulating.")
+
+# ## Study: Reproducing Marino 2015 Fig 4A — granuloma polarization ratio (R_GP) dynamics (`macro-rgp-dynamics`)
+#
+# **Question.** Marino et al. 2015 (Fig 4A) report that the granuloma polarization ratio R_GP — the granuloma-wide mean of the per-macrophage polarization ratio R_MP = (STAT1_R + NFκB_R)/(2·STAT3_R) — is predictive of infection outcome: contained granulomas carry a polarization ratio biased more strongly toward M1 (a higher R_GP) early in infection, the contained- and disseminating-group trajectories crossing later. Does the viva-gransim reproduction reproduce this signature — do contained lesions carry a higher, M1-biased R_GP, and does the characteristic crossover emerge?
+#
+# **Objective.** Add a faithful R_GP readout to the GranSim ABM (the mean over polarized M1+M2 macrophages of R_MP = pro-inflammatory drive / anti-inflammatory drive, this model's analog of Marino's (STAT1+NFκB)/(2·STAT3)), sweep the NF-κB signal (nfkb_activation 0.3–0.7, the analog of Marino's varied signal-activation interval δ) × 12 seeds at carrying_capacity=220, classify each granuloma by final load (contained <100, disseminating ≥100), and compare the averaged R_GP(t) trajectories. R_GP is a measurement of existing state — it adds no mechanism (provided-mechanisms-only). Model time is uncalibrated, so the comparison is qualitative (ordering, shape), as in the paper's own in-silico validation.
+#
+# **Claim.** The reproduction recovers the central association of Marino Fig 4A but not its full dynamics. Pooled across the signal sweep, contained granulomas carry a significantly higher, M1-biased R_GP than disseminating ones (median 2.82 vs 1.50, one-sided MWU p≈3e-3; 1.59× early), reproducing the paper's "M1-biased polarization → containment" signature and its threshold of 1 (contained R_GP>1, disseminating near 1). Two features do not reproduce: the characteristic late crossover (contained dropping below disseminating), which needs a late over-inflammation cost this model lacks, and — the mechanistically informative part — at a fixed signal R_GP does not separate outcomes (nfkb=0.5: 2.15 vs 2.26, p≈0.40). R_GP's predictive power is therefore entirely mediated by the upstream NF-κB signal, directly consistent with the capstone's finding that the polarization→outcome coupling is intrinsically borderline.
+
+# ### Parameters
+#
+# | simulation | composite | steps | params |
+# | --- | --- | --- | --- |
+# | `granuloma_abm` | `viva_gransim.composites.granuloma.granuloma_abm` | 0 | carrying_capacity=220.0, grid_size=30, interval=60.0 |
+#
+# Declared parameter sets (`study.yaml` variants):
+#
+# - **signal-swept** — `nfkb_activation=swept 0.3..0.7`
+
+# ### The model & its parameters
+#
+# Each composite is a process-bigraph *document* — named processes wired by `inputs`/`outputs` ports over shared stores. Below, each composite shows what it does, then a **parameter cell** with its tunable knobs (the current default and what each one means). Edit any value, then re-run the **Run** section to rebuild and re-simulate with your changes.
+
+# **The model — `viva_gransim.composites.granuloma.granuloma_abm`**
+#
+# TB granuloma microcompartment lattice ABM (GranSim reproduction) — macrophage/T-cell/Mtb agents with M1/M2 polarization; the nfkb_activation knob tips containment vs dissemination (Marino Fig 7 mechanism).
+
+# === Parameters — edit any value, then re-run from the Run cell below ===
+# Each entry is the composite's current default; the comment explains it.
+ov_viva_gransim_composites_granuloma_granuloma_abm = {
+    'grid_size'              : 40,   # Lattice edge (compartments)
+    'seed'                   : 0,   # RNG seed
+    'nfkb_activation'        : 0.5,   # NF-κB activation 0..1; higher → more M1 → better containment
+    'oxygen'                 : 1.0,   # Tissue oxygen 1 normoxic..0 anoxic
+    'drug_kill'              : 0.0,   # Lumped antibiotic kill 0..1/tick
+    'init_resting'           : 50,   # Initial resting macrophages
+    'kill_prob_m1'           : 0.9,   # M1 per-tick Mtb kill probability
+    'interval'               : 60.0,   # Minutes advanced per composite tick
+    'tcell_arrival_tick'     : 30,   # Tick at which adaptive (CD4/Tgam) immunity begins recruiting; set beyond the run to model CD4 depletion
+    'ext_clearance'          : 0.0,   # Basal per-tick clearance of free extracellular Mtb (0 = off)
+    'carrying_capacity'      : 0.0,   # Per-compartment extracellular-Mtb carrying capacity (GranSim; Sershen 2016 K≈220). 0 = off (unbounded growth); >0 = logistic growth + excess dispersal, bounding the stochastic-escape tail.
+    'fixed_count_killing'    : False,   # GranSim fixed-count killing (Sershen 2016 Table 2: M1 kills ≤10, resting ≤2 bacteria/tick) instead of fractional. False = off (mass-action). True makes containment density-dependent on M1 count.
+    'il10_feedback'          : False,   # IL-10/STAT3 anti-inflammatory resolution arm (Marino 2015 Fig 4B): M2 macrophages secrete IL-10 that raises the anti-inflammatory drive and suppresses TNF. False = off. True couples R_GP to the local TNF/IL-10 balance so contained lesions resolve (Fig 4A crossover).
+    'caseation'              : False,   # Caseation/necrosis — the immunopathology cost of sustained inflammation (GranSim; Marino 2015). Sustained high TNF + bursting turns a compartment caseous (no killing → Mtb reservoir), making hyper-inflammation detrimental (the over-inflammation cost behind Fig 4A's late crossover). False = off.
+    'tnf_driven_nfkb'        : False,   # TNF->TNFR1->NF-kB autocrine/paracrine drive (Marino 2015): local TNF raises the effective NF-kB activation per compartment, so nfkb_activation is a baseline/floor rather than a fixed magnitude. False = off. True lets a sustained-TNF lesion self-sustain a high R_GP (the Fig 4A late branch).
+    'tnf_nfkb_k'             : 3.0,   # Half-saturation local TNF for the TNF->NF-kB response (reuses the model's high-TNF scale = caseation_tnf_threshold; neutral, not fit to a curve).
+    'load_driven_tnf'        : False,   # TNF output scales with a macrophage's intracellular bacterial burden (tnf_prod *= 1 + intra/ref). False = off (fixed tnf_secrete). True makes a failing high-load lesion inflame more, supplying the load->TNF link.
+    'tnf_load_ref'           : 10.0,   # Reference intracellular load for load-driven TNF (= chronic_threshold; neutral).
+    'reversible_polarization': False,   # Bidirectional macrophage plasticity: an already-polarized mac can flip M2<->M1 each tick on the current local drives (rate repol_prob). False = off (one-way commitment). True lets a lesion whose NF-kB rises repolarize M2->M1 and recover a high R_GP.
+    'repol_prob'             : 0.25,   # Per-tick repolarization rate for reversible_polarization (same scale as activate_prob).
+    'continuous_polarization': False,   # Continuous, history-dependent polarization state with stimulus-withdrawal resolution (a reduced analog of Marino's ODE macrophage), superseding the discrete gate-and-flip. Each mac's R_MP relaxes toward a TNF-gated target so a cleared lesion resolves toward rest while a sustained-TNF lesion stays polarized. False = off (discrete). The model-class step for the Fig 4A crossover.
+    'polar_relax'            : 0.3,   # Per-tick relaxation rate of the continuous polarization toward its target (memory ~1/relax ticks).
+    'polar_stim_k'           : 5.0,   # Antigen (bacterial-load) half-saturation of the continuous-polarization stimulus gate (= init_intra_mtb; neutral).
+    'polar_rest_band'        : 0.1,   # |R_MP-1| within this band counts as unpolarized/resting and is excluded from R_GP (continuous mode).
+    'polar_decay_frac'       : 1.0,   # Hysteresis: downward (resolving) relaxation rate = polar_relax * this. <1 makes polarization sticky (calibration knob); 1.0 is symmetric/un-fit.
+}
+
+# ### Run
+#
+# _Set `STEPS`, then run. Each composite is built live from its (edited) spec above and run; a composite whose module processes aren't implemented yet reports the error instead of crashing. Set `RERUN = False` to skip re-simulating._
+
+# === Study: macro-rgp-dynamics ===
+STUDY = 'macro-rgp-dynamics'
+STUDY_DIR = REPO / 'workspace/studies' / STUDY
+STUDY_YAML = str(STUDY_DIR / "study.yaml")
+RUNS_DB = str(STUDY_DIR / "runs.db")
+
+# This study has no *recorded* runs yet. RERUN builds its declared
+# composite(s) live and runs them; a composite whose module processes
+# are not implemented yet reports the error instead of crashing.
+STEPS_granuloma_abm = 100
+INTERVAL_granuloma_abm = 60.0
+
+if RERUN:
+    from process_bigraph import Composite
+    try:
+        with quiet():  # keep per-step stdout out of the notebook
+            _ov = ov_viva_gransim_composites_granuloma_granuloma_abm if 'ov_viva_gransim_composites_granuloma_granuloma_abm' in dir() else None  # edits from the panel cell, if any
+            spec_viva_gransim_composites_granuloma_granuloma_abm = materialize_composite('viva_gransim.composites.granuloma.granuloma_abm', _ov)
+            _comp = Composite({'state': spec_viva_gransim_composites_granuloma_granuloma_abm['state']}, core=core)
+            _comp.run(STEPS_granuloma_abm)
+        print('ran', 'granuloma_abm', f'(viva_gransim.composites.granuloma.granuloma_abm) for', STEPS_granuloma_abm, 'steps')
+    except Exception as _e:
+        print(f"granuloma_abm not runnable yet: {type(_e).__name__}: {_e}")
+else:
+    print("RERUN=False — not re-simulating.")
+
+# ## Study: Can the over-inflammation cost reproduce Marino Fig 4A's late R_GP crossover? (`macro-rgp-crossover`)
+#
+# **Question.** The base study (macro-rgp-dynamics) reproduced Marino Fig 4A's association (contained granulomas carry a higher, M1-biased R_GP) but not two of its late features: the contained group's R_GP never resolved downward, and the two outcome groups' trajectories never crossed (Marino: after ~day 170 contained granulomas drop BELOW disseminating, "excessive inflammation ... may be detrimental"). Do the two documented mechanisms behind that late behaviour — the IL-10/STAT3 anti-inflammatory resolution arm (Fig 4B) and caseation (the immunopathology cost of sustained inflammation) — reproduce the resolution and the crossover?
+#
+# **Objective.** Turn on viva-gransim''s il10_feedback (M2→IL-10→STAT3 raises the anti-inflammatory drive and suppresses TNF) and caseation (sustained high TNF + bursting turns a compartment caseous/necrotic → no killing → Mtb reservoir), both at NEUTRAL non-tuned parameters (provided-mechanisms-only), on the same Fig 4A sweep as the base study (NF-κB 0.3–0.7 × 12 seeds, carrying_capacity=220, 60 granulomas). Classify by final load (contained <100, disseminating ≥100), average R_GP(t) per class, and test for the resolution (contained R_GP falls over time) and the crossover (contained < disseminating late).
+#
+# **Claim.** Adding the two documented late-stage mechanisms reproduces the resolution but not the crossover. The IL-10/STAT3 arm couples R_GP to the local TNF/IL-10 balance so the contained group's R_GP now resolves downward over time (1.03 → 0.64, a drop of 0.38) — the base study's contained curve had stayed flat-high — recovering the "early M1 bias that later resolves" shape of Fig 4A. But the late crossover does NOT emerge: contained R_GP stays above disseminating throughout (late 0.64 vs 0.40). The structural reason is specific: in this reproduction nfkb_activation is a FIXED external magnitude that gates polarization, not a signal driven by local TNF (TNF→NF-κB), so disseminating lesions are low-NF-κB / low-R_GP by construction and cannot sustain the high R_GP the crossover needs; caseation, the immunopathology cost, fires only ~1–2% at neutral parameters and does not flip that. Marino's Fig 4B TNF/IL-10 ratio inverts for the same reason (our disseminating lesions make less TNF, not more). Reproducing the crossover would require a dynamic TNF→NF-κB drive — a structural change — not another containment knob, and not tuning caseation to dominate (which would be forcing the figure).
+
+# ### Parameters
+#
+# | simulation | composite | steps | params |
+# | --- | --- | --- | --- |
+# | `granuloma_abm_resolution` | `viva_gransim.composites.granuloma.granuloma_abm` | 0 | carrying_capacity=220.0, grid_size=30, interval=60.0, il10_feedback=True, caseation=True |
+#
+# Declared parameter sets (`study.yaml` variants):
+#
+# - **signal-swept-resolution** — `nfkb_activation=swept 0.3..0.7`
+
+# ### The model & its parameters
+#
+# Each composite is a process-bigraph *document* — named processes wired by `inputs`/`outputs` ports over shared stores. Below, each composite shows what it does, then a **parameter cell** with its tunable knobs (the current default and what each one means). Edit any value, then re-run the **Run** section to rebuild and re-simulate with your changes.
+
+# **The model — `viva_gransim.composites.granuloma.granuloma_abm`**
+#
+# TB granuloma microcompartment lattice ABM (GranSim reproduction) — macrophage/T-cell/Mtb agents with M1/M2 polarization; the nfkb_activation knob tips containment vs dissemination (Marino Fig 7 mechanism).
+
+# === Parameters — edit any value, then re-run from the Run cell below ===
+# Each entry is the composite's current default; the comment explains it.
+ov_viva_gransim_composites_granuloma_granuloma_abm = {
+    'grid_size'              : 40,   # Lattice edge (compartments)
+    'seed'                   : 0,   # RNG seed
+    'nfkb_activation'        : 0.5,   # NF-κB activation 0..1; higher → more M1 → better containment
+    'oxygen'                 : 1.0,   # Tissue oxygen 1 normoxic..0 anoxic
+    'drug_kill'              : 0.0,   # Lumped antibiotic kill 0..1/tick
+    'init_resting'           : 50,   # Initial resting macrophages
+    'kill_prob_m1'           : 0.9,   # M1 per-tick Mtb kill probability
+    'interval'               : 60.0,   # Minutes advanced per composite tick
+    'tcell_arrival_tick'     : 30,   # Tick at which adaptive (CD4/Tgam) immunity begins recruiting; set beyond the run to model CD4 depletion
+    'ext_clearance'          : 0.0,   # Basal per-tick clearance of free extracellular Mtb (0 = off)
+    'carrying_capacity'      : 0.0,   # Per-compartment extracellular-Mtb carrying capacity (GranSim; Sershen 2016 K≈220). 0 = off (unbounded growth); >0 = logistic growth + excess dispersal, bounding the stochastic-escape tail.
+    'fixed_count_killing'    : False,   # GranSim fixed-count killing (Sershen 2016 Table 2: M1 kills ≤10, resting ≤2 bacteria/tick) instead of fractional. False = off (mass-action). True makes containment density-dependent on M1 count.
+    'il10_feedback'          : False,   # IL-10/STAT3 anti-inflammatory resolution arm (Marino 2015 Fig 4B): M2 macrophages secrete IL-10 that raises the anti-inflammatory drive and suppresses TNF. False = off. True couples R_GP to the local TNF/IL-10 balance so contained lesions resolve (Fig 4A crossover).
+    'caseation'              : False,   # Caseation/necrosis — the immunopathology cost of sustained inflammation (GranSim; Marino 2015). Sustained high TNF + bursting turns a compartment caseous (no killing → Mtb reservoir), making hyper-inflammation detrimental (the over-inflammation cost behind Fig 4A's late crossover). False = off.
+    'tnf_driven_nfkb'        : False,   # TNF->TNFR1->NF-kB autocrine/paracrine drive (Marino 2015): local TNF raises the effective NF-kB activation per compartment, so nfkb_activation is a baseline/floor rather than a fixed magnitude. False = off. True lets a sustained-TNF lesion self-sustain a high R_GP (the Fig 4A late branch).
+    'tnf_nfkb_k'             : 3.0,   # Half-saturation local TNF for the TNF->NF-kB response (reuses the model's high-TNF scale = caseation_tnf_threshold; neutral, not fit to a curve).
+    'load_driven_tnf'        : False,   # TNF output scales with a macrophage's intracellular bacterial burden (tnf_prod *= 1 + intra/ref). False = off (fixed tnf_secrete). True makes a failing high-load lesion inflame more, supplying the load->TNF link.
+    'tnf_load_ref'           : 10.0,   # Reference intracellular load for load-driven TNF (= chronic_threshold; neutral).
+    'reversible_polarization': False,   # Bidirectional macrophage plasticity: an already-polarized mac can flip M2<->M1 each tick on the current local drives (rate repol_prob). False = off (one-way commitment). True lets a lesion whose NF-kB rises repolarize M2->M1 and recover a high R_GP.
+    'repol_prob'             : 0.25,   # Per-tick repolarization rate for reversible_polarization (same scale as activate_prob).
+    'continuous_polarization': False,   # Continuous, history-dependent polarization state with stimulus-withdrawal resolution (a reduced analog of Marino's ODE macrophage), superseding the discrete gate-and-flip. Each mac's R_MP relaxes toward a TNF-gated target so a cleared lesion resolves toward rest while a sustained-TNF lesion stays polarized. False = off (discrete). The model-class step for the Fig 4A crossover.
+    'polar_relax'            : 0.3,   # Per-tick relaxation rate of the continuous polarization toward its target (memory ~1/relax ticks).
+    'polar_stim_k'           : 5.0,   # Antigen (bacterial-load) half-saturation of the continuous-polarization stimulus gate (= init_intra_mtb; neutral).
+    'polar_rest_band'        : 0.1,   # |R_MP-1| within this band counts as unpolarized/resting and is excluded from R_GP (continuous mode).
+    'polar_decay_frac'       : 1.0,   # Hysteresis: downward (resolving) relaxation rate = polar_relax * this. <1 makes polarization sticky (calibration knob); 1.0 is symmetric/un-fit.
+}
+
+# ### Run
+#
+# _Set `STEPS`, then run. Each composite is built live from its (edited) spec above and run; a composite whose module processes aren't implemented yet reports the error instead of crashing. Set `RERUN = False` to skip re-simulating._
+
+# === Study: macro-rgp-crossover ===
+STUDY = 'macro-rgp-crossover'
+STUDY_DIR = REPO / 'workspace/studies' / STUDY
+STUDY_YAML = str(STUDY_DIR / "study.yaml")
+RUNS_DB = str(STUDY_DIR / "runs.db")
+
+# This study has no *recorded* runs yet. RERUN builds its declared
+# composite(s) live and runs them; a composite whose module processes
+# are not implemented yet reports the error instead of crashing.
+STEPS_granuloma_abm_resolution = 100
+INTERVAL_granuloma_abm_resolution = 60.0
+
+if RERUN:
+    from process_bigraph import Composite
+    try:
+        with quiet():  # keep per-step stdout out of the notebook
+            _ov = ov_viva_gransim_composites_granuloma_granuloma_abm if 'ov_viva_gransim_composites_granuloma_granuloma_abm' in dir() else None  # edits from the panel cell, if any
+            spec_viva_gransim_composites_granuloma_granuloma_abm = materialize_composite('viva_gransim.composites.granuloma.granuloma_abm', _ov)
+            _comp = Composite({'state': spec_viva_gransim_composites_granuloma_granuloma_abm['state']}, core=core)
+            _comp.run(STEPS_granuloma_abm_resolution)
+        print('ran', 'granuloma_abm_resolution', f'(viva_gransim.composites.granuloma.granuloma_abm) for', STEPS_granuloma_abm_resolution, 'steps')
+    except Exception as _e:
+        print(f"granuloma_abm_resolution not runnable yet: {type(_e).__name__}: {_e}")
+else:
+    print("RERUN=False — not re-simulating.")
+
+# ## Study: Does a dynamic TNF→NF-κB drive reproduce Marino Fig 4A's late R_GP crossover? (`tnf-driven-nfkb-crossover`)
+#
+# **Question.** macro-rgp-crossover localized why the crossover did not emerge even with the IL-10 resolution arm and caseation on: nfkb_activation was a FIXED external per-granuloma magnitude gating polarization, so disseminating lesions were low-NF-κB / low-R_GP by construction — the opposite sign from Marino's disseminating lesions, which sustain a HIGH pro-inflammatory state late (high load → high TNF → high NF-κB → sustained high R_GP). It proposed the structurally-missing piece: the documented TNF→TNFR1→NF-κB feedback, so a high-bacterial-load lesion self-sustains a high R_GP. Does supplying that dynamic drive (with the IL-10 arm and caseation still on) reproduce the resolution and the late crossover?
+#
+# **Objective.** Turn on viva-gransim's tnf_driven_nfkb (local TNF raises the effective NF-κB per compartment toward 1 — nfkb_eff = nfkb + (1-nfkb)·TNF/(TNF+k), k = the model's existing high-TNF scale 3.0, neutral and not fit to a curve — so nfkb_activation is a baseline/floor the lesion's own TNF modulates), together with il10_feedback and caseation, on the same Fig 4A sweep as the two base studies (NF-κB 0.3–0.7 × 12 seeds, carrying_capacity=220, 60 granulomas). Classify by final load (contained <100, disseminating ≥100), average R_GP(t) and effective-NF-κB(t) per class, and test honestly for the resolution and the crossover (contained < disseminating late). Provided-mechanisms-only — parameters are neutral defaults; whatever the ensemble gives is the result.
+#
+# **Claim.** The dynamic TNF→NF-κB drive works as designed — local TNF lifts the effective NF-κB above its baseline in both outcome classes (contained 0.52 → 0.72, disseminating 0.48 → 0.67) — but it still does not reproduce Marino Fig 4A's late crossover: contained R_GP stays above disseminating throughout (late 3.19 vs 1.80), no crossover tick occurs, and the Fig 4B TNF/IL-10 ratio is still inverted (contained 0.45 > disseminating 0.31). It also erases the IL-10 resolution the previous study had recovered (the contained curve is now flat-high, 3.20 → 3.19, instead of 1.03 → 0.64). The reason is a deeper structural gap than the fixed-magnitude coupling this study set out to fix: in this model high bacterial load does NOT drive high TNF, because disseminating lesions are M2-dominated (few M1/infected TNF sources) and polarization is a one-way early commitment, so disseminating lesions lock in a low-R_GP population before local TNF can accumulate — the load → TNF → NF-κB → R_GP chain the crossover depends on is blunted at its first link. Supplying the TNF→NF-κB feedback was necessary but not sufficient; the crossover additionally needs disseminating (high-load) lesions to be the high-TNF, high-inflammation lesions, which requires load to feed TNF and polarization to be reversible — neither of which this reproduction has, and neither of which can be added by tuning an existing knob without forcing the figure.
+
+# ### Parameters
+#
+# | simulation | composite | steps | params |
+# | --- | --- | --- | --- |
+# | `granuloma_abm_dynamic_nfkb` | `viva_gransim.composites.granuloma.granuloma_abm` | 0 | carrying_capacity=220.0, grid_size=30, interval=60.0, il10_feedback=True, caseation=True, tnf_driven_nfkb=True |
+#
+# Declared parameter sets (`study.yaml` variants):
+#
+# - **signal-swept-dynamic-nfkb** — `nfkb_activation=swept 0.3..0.7 (now a baseline/floor, not a fixed magnitude)`
+
+# ### The model & its parameters
+#
+# Each composite is a process-bigraph *document* — named processes wired by `inputs`/`outputs` ports over shared stores. Below, each composite shows what it does, then a **parameter cell** with its tunable knobs (the current default and what each one means). Edit any value, then re-run the **Run** section to rebuild and re-simulate with your changes.
+
+# **The model — `viva_gransim.composites.granuloma.granuloma_abm`**
+#
+# TB granuloma microcompartment lattice ABM (GranSim reproduction) — macrophage/T-cell/Mtb agents with M1/M2 polarization; the nfkb_activation knob tips containment vs dissemination (Marino Fig 7 mechanism).
+
+# === Parameters — edit any value, then re-run from the Run cell below ===
+# Each entry is the composite's current default; the comment explains it.
+ov_viva_gransim_composites_granuloma_granuloma_abm = {
+    'grid_size'              : 40,   # Lattice edge (compartments)
+    'seed'                   : 0,   # RNG seed
+    'nfkb_activation'        : 0.5,   # NF-κB activation 0..1; higher → more M1 → better containment
+    'oxygen'                 : 1.0,   # Tissue oxygen 1 normoxic..0 anoxic
+    'drug_kill'              : 0.0,   # Lumped antibiotic kill 0..1/tick
+    'init_resting'           : 50,   # Initial resting macrophages
+    'kill_prob_m1'           : 0.9,   # M1 per-tick Mtb kill probability
+    'interval'               : 60.0,   # Minutes advanced per composite tick
+    'tcell_arrival_tick'     : 30,   # Tick at which adaptive (CD4/Tgam) immunity begins recruiting; set beyond the run to model CD4 depletion
+    'ext_clearance'          : 0.0,   # Basal per-tick clearance of free extracellular Mtb (0 = off)
+    'carrying_capacity'      : 0.0,   # Per-compartment extracellular-Mtb carrying capacity (GranSim; Sershen 2016 K≈220). 0 = off (unbounded growth); >0 = logistic growth + excess dispersal, bounding the stochastic-escape tail.
+    'fixed_count_killing'    : False,   # GranSim fixed-count killing (Sershen 2016 Table 2: M1 kills ≤10, resting ≤2 bacteria/tick) instead of fractional. False = off (mass-action). True makes containment density-dependent on M1 count.
+    'il10_feedback'          : False,   # IL-10/STAT3 anti-inflammatory resolution arm (Marino 2015 Fig 4B): M2 macrophages secrete IL-10 that raises the anti-inflammatory drive and suppresses TNF. False = off. True couples R_GP to the local TNF/IL-10 balance so contained lesions resolve (Fig 4A crossover).
+    'caseation'              : False,   # Caseation/necrosis — the immunopathology cost of sustained inflammation (GranSim; Marino 2015). Sustained high TNF + bursting turns a compartment caseous (no killing → Mtb reservoir), making hyper-inflammation detrimental (the over-inflammation cost behind Fig 4A's late crossover). False = off.
+    'tnf_driven_nfkb'        : False,   # TNF->TNFR1->NF-kB autocrine/paracrine drive (Marino 2015): local TNF raises the effective NF-kB activation per compartment, so nfkb_activation is a baseline/floor rather than a fixed magnitude. False = off. True lets a sustained-TNF lesion self-sustain a high R_GP (the Fig 4A late branch).
+    'tnf_nfkb_k'             : 3.0,   # Half-saturation local TNF for the TNF->NF-kB response (reuses the model's high-TNF scale = caseation_tnf_threshold; neutral, not fit to a curve).
+    'load_driven_tnf'        : False,   # TNF output scales with a macrophage's intracellular bacterial burden (tnf_prod *= 1 + intra/ref). False = off (fixed tnf_secrete). True makes a failing high-load lesion inflame more, supplying the load->TNF link.
+    'tnf_load_ref'           : 10.0,   # Reference intracellular load for load-driven TNF (= chronic_threshold; neutral).
+    'reversible_polarization': False,   # Bidirectional macrophage plasticity: an already-polarized mac can flip M2<->M1 each tick on the current local drives (rate repol_prob). False = off (one-way commitment). True lets a lesion whose NF-kB rises repolarize M2->M1 and recover a high R_GP.
+    'repol_prob'             : 0.25,   # Per-tick repolarization rate for reversible_polarization (same scale as activate_prob).
+    'continuous_polarization': False,   # Continuous, history-dependent polarization state with stimulus-withdrawal resolution (a reduced analog of Marino's ODE macrophage), superseding the discrete gate-and-flip. Each mac's R_MP relaxes toward a TNF-gated target so a cleared lesion resolves toward rest while a sustained-TNF lesion stays polarized. False = off (discrete). The model-class step for the Fig 4A crossover.
+    'polar_relax'            : 0.3,   # Per-tick relaxation rate of the continuous polarization toward its target (memory ~1/relax ticks).
+    'polar_stim_k'           : 5.0,   # Antigen (bacterial-load) half-saturation of the continuous-polarization stimulus gate (= init_intra_mtb; neutral).
+    'polar_rest_band'        : 0.1,   # |R_MP-1| within this band counts as unpolarized/resting and is excluded from R_GP (continuous mode).
+    'polar_decay_frac'       : 1.0,   # Hysteresis: downward (resolving) relaxation rate = polar_relax * this. <1 makes polarization sticky (calibration knob); 1.0 is symmetric/un-fit.
+}
+
+# ### Run
+#
+# _Set `STEPS`, then run. Each composite is built live from its (edited) spec above and run; a composite whose module processes aren't implemented yet reports the error instead of crashing. Set `RERUN = False` to skip re-simulating._
+
+# === Study: tnf-driven-nfkb-crossover ===
+STUDY = 'tnf-driven-nfkb-crossover'
+STUDY_DIR = REPO / 'workspace/studies' / STUDY
+STUDY_YAML = str(STUDY_DIR / "study.yaml")
+RUNS_DB = str(STUDY_DIR / "runs.db")
+
+# This study has no *recorded* runs yet. RERUN builds its declared
+# composite(s) live and runs them; a composite whose module processes
+# are not implemented yet reports the error instead of crashing.
+STEPS_granuloma_abm_dynamic_nfkb = 100
+INTERVAL_granuloma_abm_dynamic_nfkb = 60.0
+
+if RERUN:
+    from process_bigraph import Composite
+    try:
+        with quiet():  # keep per-step stdout out of the notebook
+            _ov = ov_viva_gransim_composites_granuloma_granuloma_abm if 'ov_viva_gransim_composites_granuloma_granuloma_abm' in dir() else None  # edits from the panel cell, if any
+            spec_viva_gransim_composites_granuloma_granuloma_abm = materialize_composite('viva_gransim.composites.granuloma.granuloma_abm', _ov)
+            _comp = Composite({'state': spec_viva_gransim_composites_granuloma_granuloma_abm['state']}, core=core)
+            _comp.run(STEPS_granuloma_abm_dynamic_nfkb)
+        print('ran', 'granuloma_abm_dynamic_nfkb', f'(viva_gransim.composites.granuloma.granuloma_abm) for', STEPS_granuloma_abm_dynamic_nfkb, 'steps')
+    except Exception as _e:
+        print(f"granuloma_abm_dynamic_nfkb not runnable yet: {type(_e).__name__}: {_e}")
+else:
+    print("RERUN=False — not re-simulating.")
+
+# ## Study: Does load-driven TNF + reversible polarization reproduce Marino Fig 4A's late R_GP crossover? (`load-driven-tnf-reversible-polarization`)
+#
+# **Question.** tnf-driven-nfkb-crossover showed the dynamic TNF→NF-κB drive was live but still did not reorder the outcome classes, and localized why: high bacterial load did not drive high TNF (disseminating lesions were M2-dominated with few TNF sources) and polarization was a one-way early commitment, so the load → TNF → NF-κB → R_GP chain broke at its first link. This study supplies the two coupled structural pieces it identified — TNF output that scales with a macrophage's intracellular bacterial burden (load_driven_tnf), and bidirectional macrophage plasticity so an M2-committed lesion whose NF-κB later rises can repolarize M2→M1 (reversible_polarization) — with the three earlier mechanisms (tnf_driven_nfkb + il10_feedback + caseation) still on. Does completing the load → TNF → NF-κB → R_GP chain and unlocking polarization reproduce the resolution and the late crossover?
+#
+# **Objective.** Turn on viva-gransim's load_driven_tnf (tnf_prod *= 1 + intra/ref, ref = the chronic-burden scale 10, so a failing high-load lesion inflames more) and reversible_polarization (an already-polarized macrophage re-evaluates the local m1/m2 drives each tick and can flip M2↔M1 at rate repol_prob = activate_prob — documented macrophage plasticity), together with tnf_driven_nfkb + il10_feedback + caseation, on the same Fig 4A sweep as the three base studies (NF-κB 0.3–0.7 × 12 seeds, carrying_capacity=220, 60 granulomas). All five mechanisms at NEUTRAL non-tuned parameters (provided-mechanisms-only). Classify by final load (contained <100, disseminating ≥100), average R_GP(t), M1 fraction and effective-NF-κB(t) per class, count disseminating lesions that are over-inflamed (late R_GP > 1), and test honestly for the resolution and the crossover (contained < disseminating late). Whatever the ensemble gives is the result.
+#
+# **Claim.** Completing the load → TNF → NF-κB → R_GP chain and unlocking polarization reproduces the structural piece the previous study proved was impossible — the over-inflammation disseminating lesion — but still not the ensemble-averaged crossover. For the first time disseminating (high-load) lesions can carry a high, M1-biased R_GP: 8 of 15 disseminating granulomas are over-inflamed (late R_GP > 1, mean 6.98), because a failing lesion's rising bacterial burden now drives TNF, TNF drives NF-κB, and reversible plasticity repolarizes its M2 macrophages to M1. That is exactly Marino's immunopathology route, absent in all three earlier studies. But the crossover still does not appear in the outcome-class averages (contained R_GP late 8.16 > disseminating 3.82; TNF/IL-10 still inverted, 0.50 vs 0.21), because the SAME plasticity makes contained/cleared lesions lock into pure M1 and their R_GP RISE (3.46 → 8.16) instead of resolving — the IL-10 resolution the second study recovered is overwhelmed. The crossover needs two opposite-signed behaviours at once — disseminating R_GP up AND contained R_GP down — and this documented mechanism family can produce either in isolation but not both together at neutral parameters, because the plasticity that over-inflames failing lesions also prevents cleared lesions from resolving. The remaining gap is stimulus-withdrawal resolution: a lesion that clears its bacteria should wind its inflammation down, which this model does not yet do — and which must not be forced by tuning plasticity to vanish in contained lesions only.
+
+# ### Parameters
+#
+# | simulation | composite | steps | params |
+# | --- | --- | --- | --- |
+# | `granuloma_abm_full_chain` | `viva_gransim.composites.granuloma.granuloma_abm` | 0 | carrying_capacity=220.0, grid_size=30, interval=60.0, il10_feedback=True, caseation=True, tnf_driven_nfkb=True, load_driven_tnf=True, reversible_polarization=True |
+#
+# Declared parameter sets (`study.yaml` variants):
+#
+# - **signal-swept-full-chain** — `nfkb_activation=swept 0.3..0.7 (baseline/floor; local TNF and plasticity modulate the realized polarization)`
+
+# ### The model & its parameters
+#
+# Each composite is a process-bigraph *document* — named processes wired by `inputs`/`outputs` ports over shared stores. Below, each composite shows what it does, then a **parameter cell** with its tunable knobs (the current default and what each one means). Edit any value, then re-run the **Run** section to rebuild and re-simulate with your changes.
+
+# **The model — `viva_gransim.composites.granuloma.granuloma_abm`**
+#
+# TB granuloma microcompartment lattice ABM (GranSim reproduction) — macrophage/T-cell/Mtb agents with M1/M2 polarization; the nfkb_activation knob tips containment vs dissemination (Marino Fig 7 mechanism).
+
+# === Parameters — edit any value, then re-run from the Run cell below ===
+# Each entry is the composite's current default; the comment explains it.
+ov_viva_gransim_composites_granuloma_granuloma_abm = {
+    'grid_size'              : 40,   # Lattice edge (compartments)
+    'seed'                   : 0,   # RNG seed
+    'nfkb_activation'        : 0.5,   # NF-κB activation 0..1; higher → more M1 → better containment
+    'oxygen'                 : 1.0,   # Tissue oxygen 1 normoxic..0 anoxic
+    'drug_kill'              : 0.0,   # Lumped antibiotic kill 0..1/tick
+    'init_resting'           : 50,   # Initial resting macrophages
+    'kill_prob_m1'           : 0.9,   # M1 per-tick Mtb kill probability
+    'interval'               : 60.0,   # Minutes advanced per composite tick
+    'tcell_arrival_tick'     : 30,   # Tick at which adaptive (CD4/Tgam) immunity begins recruiting; set beyond the run to model CD4 depletion
+    'ext_clearance'          : 0.0,   # Basal per-tick clearance of free extracellular Mtb (0 = off)
+    'carrying_capacity'      : 0.0,   # Per-compartment extracellular-Mtb carrying capacity (GranSim; Sershen 2016 K≈220). 0 = off (unbounded growth); >0 = logistic growth + excess dispersal, bounding the stochastic-escape tail.
+    'fixed_count_killing'    : False,   # GranSim fixed-count killing (Sershen 2016 Table 2: M1 kills ≤10, resting ≤2 bacteria/tick) instead of fractional. False = off (mass-action). True makes containment density-dependent on M1 count.
+    'il10_feedback'          : False,   # IL-10/STAT3 anti-inflammatory resolution arm (Marino 2015 Fig 4B): M2 macrophages secrete IL-10 that raises the anti-inflammatory drive and suppresses TNF. False = off. True couples R_GP to the local TNF/IL-10 balance so contained lesions resolve (Fig 4A crossover).
+    'caseation'              : False,   # Caseation/necrosis — the immunopathology cost of sustained inflammation (GranSim; Marino 2015). Sustained high TNF + bursting turns a compartment caseous (no killing → Mtb reservoir), making hyper-inflammation detrimental (the over-inflammation cost behind Fig 4A's late crossover). False = off.
+    'tnf_driven_nfkb'        : False,   # TNF->TNFR1->NF-kB autocrine/paracrine drive (Marino 2015): local TNF raises the effective NF-kB activation per compartment, so nfkb_activation is a baseline/floor rather than a fixed magnitude. False = off. True lets a sustained-TNF lesion self-sustain a high R_GP (the Fig 4A late branch).
+    'tnf_nfkb_k'             : 3.0,   # Half-saturation local TNF for the TNF->NF-kB response (reuses the model's high-TNF scale = caseation_tnf_threshold; neutral, not fit to a curve).
+    'load_driven_tnf'        : False,   # TNF output scales with a macrophage's intracellular bacterial burden (tnf_prod *= 1 + intra/ref). False = off (fixed tnf_secrete). True makes a failing high-load lesion inflame more, supplying the load->TNF link.
+    'tnf_load_ref'           : 10.0,   # Reference intracellular load for load-driven TNF (= chronic_threshold; neutral).
+    'reversible_polarization': False,   # Bidirectional macrophage plasticity: an already-polarized mac can flip M2<->M1 each tick on the current local drives (rate repol_prob). False = off (one-way commitment). True lets a lesion whose NF-kB rises repolarize M2->M1 and recover a high R_GP.
+    'repol_prob'             : 0.25,   # Per-tick repolarization rate for reversible_polarization (same scale as activate_prob).
+    'continuous_polarization': False,   # Continuous, history-dependent polarization state with stimulus-withdrawal resolution (a reduced analog of Marino's ODE macrophage), superseding the discrete gate-and-flip. Each mac's R_MP relaxes toward a TNF-gated target so a cleared lesion resolves toward rest while a sustained-TNF lesion stays polarized. False = off (discrete). The model-class step for the Fig 4A crossover.
+    'polar_relax'            : 0.3,   # Per-tick relaxation rate of the continuous polarization toward its target (memory ~1/relax ticks).
+    'polar_stim_k'           : 5.0,   # Antigen (bacterial-load) half-saturation of the continuous-polarization stimulus gate (= init_intra_mtb; neutral).
+    'polar_rest_band'        : 0.1,   # |R_MP-1| within this band counts as unpolarized/resting and is excluded from R_GP (continuous mode).
+    'polar_decay_frac'       : 1.0,   # Hysteresis: downward (resolving) relaxation rate = polar_relax * this. <1 makes polarization sticky (calibration knob); 1.0 is symmetric/un-fit.
+}
+
+# ### Run
+#
+# _Set `STEPS`, then run. Each composite is built live from its (edited) spec above and run; a composite whose module processes aren't implemented yet reports the error instead of crashing. Set `RERUN = False` to skip re-simulating._
+
+# === Study: load-driven-tnf-reversible-polarization ===
+STUDY = 'load-driven-tnf-reversible-polarization'
+STUDY_DIR = REPO / 'workspace/studies' / STUDY
+STUDY_YAML = str(STUDY_DIR / "study.yaml")
+RUNS_DB = str(STUDY_DIR / "runs.db")
+
+# This study has no *recorded* runs yet. RERUN builds its declared
+# composite(s) live and runs them; a composite whose module processes
+# are not implemented yet reports the error instead of crashing.
+STEPS_granuloma_abm_full_chain = 100
+INTERVAL_granuloma_abm_full_chain = 60.0
+
+if RERUN:
+    from process_bigraph import Composite
+    try:
+        with quiet():  # keep per-step stdout out of the notebook
+            _ov = ov_viva_gransim_composites_granuloma_granuloma_abm if 'ov_viva_gransim_composites_granuloma_granuloma_abm' in dir() else None  # edits from the panel cell, if any
+            spec_viva_gransim_composites_granuloma_granuloma_abm = materialize_composite('viva_gransim.composites.granuloma.granuloma_abm', _ov)
+            _comp = Composite({'state': spec_viva_gransim_composites_granuloma_granuloma_abm['state']}, core=core)
+            _comp.run(STEPS_granuloma_abm_full_chain)
+        print('ran', 'granuloma_abm_full_chain', f'(viva_gransim.composites.granuloma.granuloma_abm) for', STEPS_granuloma_abm_full_chain, 'steps')
+    except Exception as _e:
+        print(f"granuloma_abm_full_chain not runnable yet: {type(_e).__name__}: {_e}")
+else:
+    print("RERUN=False — not re-simulating.")
+
+# ## Study: Does a continuous, history-dependent polarization state reproduce Marino Fig 4A's late R_GP crossover? (`continuous-polarization-crossover`)
+#
+# **Question.** The four prior studies localized Marino Fig 4A's crossover to a model-class step: the discrete gate-and-flip (even made reversible) reproduces the contained-lesion resolution OR the over-inflammation disseminator but never both, because a binary M1/M2 label has no memory and cannot resolve smoothly, so the two outcome classes can never diverge in opposite directions at once. This study supplies that step — a CONTINUOUS, history-dependent polarization state (a reduced analog of Marino's ODE macrophage): each macrophage carries an R_MP that relaxes each tick toward an antigen-gated target, so a lesion that clears its bacteria returns toward rest while one that sustains antigen stays polarized. Does the continuous state reproduce the resolution and the late crossover the binary mechanisms could not?
+#
+# **Objective.** Turn on viva-gransim's continuous_polarization (each macrophage's R_MP relaxes toward r_target = 1 + (r_drive-1)·s, where s = antigen/(antigen+polar_stim_k) is the local bacterial stimulus that WITHDRAWS on clearance, and r_drive is the same pro/anti drive ratio the model uses; the discrete M1/M2 label is thresholded from the continuous state with a small rest band so resolved cells count as unpolarized, and R_GP is the mean of the continuous state over polarized macrophages), with load_driven_tnf + il10_feedback + caseation also on (NOT tnf_driven_nfkb, which double-couples TNF and saturates the ratio). All parameters neutral (polar_stim_k = one-infected-macrophage scale; polar_relax ~ few-tick memory; rest band 0.1) — NOT fit to the crossover. Same Fig 4A sweep as the four base studies (NF-κB 0.3–0.7 × 12 seeds, carrying_capacity=220, 60 granulomas). Classify by final load (contained <100, disseminating ≥100), average R_GP(t) per class, and test for the early association (contained above), the late ordering (disseminating above), and the full crossover (both). Whatever the ensemble gives is the result.
+#
+# **Claim.** The continuous, history-dependent polarization state reproduces, for the first time in the five-study arc, Marino Fig 4A's DEFINING late feature — disseminating lesions carry a HIGHER R_GP than contained ones (late 4.52 vs 1.06; 45 of 50 disseminating granulomas over-inflamed, late R_GP > 1), and the Fig 4B TNF/IL-10 ratio is high in disseminating lesions (14.2) while contained lesions resolve to near-zero inflammation. No binary mechanism in the four prior studies could flip this ordering; the continuous state does, because a lesion that clears its bacteria has its macrophages relax toward rest (antigen-gated stimulus-withdrawal) while a failing lesion sustains antigen and stays over-inflamed. This confirms the arc's diagnosis that the crossover is a model-class property, not a missing switch. But the FULL Fig 4A shape is still not reproduced: the early association (contained lesions higher early) is LOST (contained early 0.18 vs disseminating 0.79) — contained lesions resolve so completely that they never show the high early R_GP Marino reports — so the trajectories do not cross from contained-above to disseminating-above; the disseminating-above ordering holds from the start. The continuous state also weakens containment (10/60 contain vs 29–45 in the binary studies, though still signal-monotone: 0,0,2,3,5 across NF-κB 0.3–0.7), because antigen-gated de-activation lets macrophages rest when local antigen dips. The honest reading is that the model-class step moves the ordering the right way — a genuine advance and a confirmation of the diagnosis — but a neutral parameterization OVERSHOOTS the resolution, reproducing the late direction at the cost of the early association and containment strength. Recovering the full trajectory would need calibration (slower resolution, sustained activation) that provided-mechanisms-only forbids tuning to the figure.
+
+# ### Parameters
+#
+# | simulation | composite | steps | params |
+# | --- | --- | --- | --- |
+# | `granuloma_abm_continuous` | `viva_gransim.composites.granuloma.granuloma_abm` | 0 | carrying_capacity=220.0, grid_size=30, interval=60.0, il10_feedback=True, caseation=True, load_driven_tnf=True, continuous_polarization=True |
+#
+# Declared parameter sets (`study.yaml` variants):
+#
+# - **signal-swept-continuous** — `nfkb_activation=swept 0.3..0.7 (sets the drive ratio the continuous state relaxes toward)`
+
+# ### The model & its parameters
+#
+# Each composite is a process-bigraph *document* — named processes wired by `inputs`/`outputs` ports over shared stores. Below, each composite shows what it does, then a **parameter cell** with its tunable knobs (the current default and what each one means). Edit any value, then re-run the **Run** section to rebuild and re-simulate with your changes.
+
+# **The model — `viva_gransim.composites.granuloma.granuloma_abm`**
+#
+# TB granuloma microcompartment lattice ABM (GranSim reproduction) — macrophage/T-cell/Mtb agents with M1/M2 polarization; the nfkb_activation knob tips containment vs dissemination (Marino Fig 7 mechanism).
+
+# === Parameters — edit any value, then re-run from the Run cell below ===
+# Each entry is the composite's current default; the comment explains it.
+ov_viva_gransim_composites_granuloma_granuloma_abm = {
+    'grid_size'              : 40,   # Lattice edge (compartments)
+    'seed'                   : 0,   # RNG seed
+    'nfkb_activation'        : 0.5,   # NF-κB activation 0..1; higher → more M1 → better containment
+    'oxygen'                 : 1.0,   # Tissue oxygen 1 normoxic..0 anoxic
+    'drug_kill'              : 0.0,   # Lumped antibiotic kill 0..1/tick
+    'init_resting'           : 50,   # Initial resting macrophages
+    'kill_prob_m1'           : 0.9,   # M1 per-tick Mtb kill probability
+    'interval'               : 60.0,   # Minutes advanced per composite tick
+    'tcell_arrival_tick'     : 30,   # Tick at which adaptive (CD4/Tgam) immunity begins recruiting; set beyond the run to model CD4 depletion
+    'ext_clearance'          : 0.0,   # Basal per-tick clearance of free extracellular Mtb (0 = off)
+    'carrying_capacity'      : 0.0,   # Per-compartment extracellular-Mtb carrying capacity (GranSim; Sershen 2016 K≈220). 0 = off (unbounded growth); >0 = logistic growth + excess dispersal, bounding the stochastic-escape tail.
+    'fixed_count_killing'    : False,   # GranSim fixed-count killing (Sershen 2016 Table 2: M1 kills ≤10, resting ≤2 bacteria/tick) instead of fractional. False = off (mass-action). True makes containment density-dependent on M1 count.
+    'il10_feedback'          : False,   # IL-10/STAT3 anti-inflammatory resolution arm (Marino 2015 Fig 4B): M2 macrophages secrete IL-10 that raises the anti-inflammatory drive and suppresses TNF. False = off. True couples R_GP to the local TNF/IL-10 balance so contained lesions resolve (Fig 4A crossover).
+    'caseation'              : False,   # Caseation/necrosis — the immunopathology cost of sustained inflammation (GranSim; Marino 2015). Sustained high TNF + bursting turns a compartment caseous (no killing → Mtb reservoir), making hyper-inflammation detrimental (the over-inflammation cost behind Fig 4A's late crossover). False = off.
+    'tnf_driven_nfkb'        : False,   # TNF->TNFR1->NF-kB autocrine/paracrine drive (Marino 2015): local TNF raises the effective NF-kB activation per compartment, so nfkb_activation is a baseline/floor rather than a fixed magnitude. False = off. True lets a sustained-TNF lesion self-sustain a high R_GP (the Fig 4A late branch).
+    'tnf_nfkb_k'             : 3.0,   # Half-saturation local TNF for the TNF->NF-kB response (reuses the model's high-TNF scale = caseation_tnf_threshold; neutral, not fit to a curve).
+    'load_driven_tnf'        : False,   # TNF output scales with a macrophage's intracellular bacterial burden (tnf_prod *= 1 + intra/ref). False = off (fixed tnf_secrete). True makes a failing high-load lesion inflame more, supplying the load->TNF link.
+    'tnf_load_ref'           : 10.0,   # Reference intracellular load for load-driven TNF (= chronic_threshold; neutral).
+    'reversible_polarization': False,   # Bidirectional macrophage plasticity: an already-polarized mac can flip M2<->M1 each tick on the current local drives (rate repol_prob). False = off (one-way commitment). True lets a lesion whose NF-kB rises repolarize M2->M1 and recover a high R_GP.
+    'repol_prob'             : 0.25,   # Per-tick repolarization rate for reversible_polarization (same scale as activate_prob).
+    'continuous_polarization': False,   # Continuous, history-dependent polarization state with stimulus-withdrawal resolution (a reduced analog of Marino's ODE macrophage), superseding the discrete gate-and-flip. Each mac's R_MP relaxes toward a TNF-gated target so a cleared lesion resolves toward rest while a sustained-TNF lesion stays polarized. False = off (discrete). The model-class step for the Fig 4A crossover.
+    'polar_relax'            : 0.3,   # Per-tick relaxation rate of the continuous polarization toward its target (memory ~1/relax ticks).
+    'polar_stim_k'           : 5.0,   # Antigen (bacterial-load) half-saturation of the continuous-polarization stimulus gate (= init_intra_mtb; neutral).
+    'polar_rest_band'        : 0.1,   # |R_MP-1| within this band counts as unpolarized/resting and is excluded from R_GP (continuous mode).
+    'polar_decay_frac'       : 1.0,   # Hysteresis: downward (resolving) relaxation rate = polar_relax * this. <1 makes polarization sticky (calibration knob); 1.0 is symmetric/un-fit.
+}
+
+# ### Run
+#
+# _Set `STEPS`, then run. Each composite is built live from its (edited) spec above and run; a composite whose module processes aren't implemented yet reports the error instead of crashing. Set `RERUN = False` to skip re-simulating._
+
+# === Study: continuous-polarization-crossover ===
+STUDY = 'continuous-polarization-crossover'
+STUDY_DIR = REPO / 'workspace/studies' / STUDY
+STUDY_YAML = str(STUDY_DIR / "study.yaml")
+RUNS_DB = str(STUDY_DIR / "runs.db")
+
+# This study has no *recorded* runs yet. RERUN builds its declared
+# composite(s) live and runs them; a composite whose module processes
+# are not implemented yet reports the error instead of crashing.
+STEPS_granuloma_abm_continuous = 100
+INTERVAL_granuloma_abm_continuous = 60.0
+
+if RERUN:
+    from process_bigraph import Composite
+    try:
+        with quiet():  # keep per-step stdout out of the notebook
+            _ov = ov_viva_gransim_composites_granuloma_granuloma_abm if 'ov_viva_gransim_composites_granuloma_granuloma_abm' in dir() else None  # edits from the panel cell, if any
+            spec_viva_gransim_composites_granuloma_granuloma_abm = materialize_composite('viva_gransim.composites.granuloma.granuloma_abm', _ov)
+            _comp = Composite({'state': spec_viva_gransim_composites_granuloma_granuloma_abm['state']}, core=core)
+            _comp.run(STEPS_granuloma_abm_continuous)
+        print('ran', 'granuloma_abm_continuous', f'(viva_gransim.composites.granuloma.granuloma_abm) for', STEPS_granuloma_abm_continuous, 'steps')
+    except Exception as _e:
+        print(f"granuloma_abm_continuous not runnable yet: {type(_e).__name__}: {_e}")
+else:
+    print("RERUN=False — not re-simulating.")
+
+# ## Study: Can calibration recover the full Marino Fig 4A trajectory from the continuous-polarization model? (`continuous-polarization-calibration`)
+#
+# **Question.** continuous-polarization-crossover reproduced Marino Fig 4A's late ordering (disseminating R_GP above contained) for the first time, but a neutral parameterization overshot — contained lesions resolved so completely they lost the high EARLY R_GP, so the full contained-above-then-crossover shape was reproduced in direction only. The arc named the next step as a calibration: add the one principled missing knob (activation-persistence / hysteresis) and fit the resolution timescale, the antigen stimulus scale, and the hysteresis to Fig 4A, with held-out validation. Is the full Fig 4A trajectory reachable by calibrating the continuous model's parameters, or is the residual gap structural rather than parametric?
+#
+# **Objective.** This is DELIBERATELY a calibration FIT, not a provided-mechanisms-only study — declared as such, with a pre-registered target, a parameter grid, and held-out validation. Add a hysteresis knob to viva-gransim's continuous polarization (polar_decay_frac: downward/resolving relaxation = polar_relax * this, <1 = sticky; 1.0 = symmetric/un-fit), then sweep the principled calibration grid polar_relax {0.2,0.3,0.5} × polar_stim_k {0.5,2.0,5.0} × polar_decay_frac {1.0,0.3,0.1} (27 cells), each over the Fig 4A sweep (NF-κB 0.3–0.7 × 12 seeds = 60 granulomas). Score each cell's ensemble against a four-part target declared BEFORE the grid ran: (1) early association (contained R_GP > disseminating early), (2) late flip (disseminating > contained late), (3) an interior crossover (not at tick ~2), (4) recovered containment (> the un-fit 10/60). Select the best cell on TRAIN seeds 1–6 only; validate it on HELD-OUT seeds 7–12. Report whatever the grid gives — including, honestly, that no cell passes. The absolute crossover DAY is not a target (model time is uncalibrated), so only the ordering shape is graded, and the knobs are the principled response-rate / stimulus-scale / hysteresis, never outcome-conditional or per-figure hand-tuning.
+#
+# **Claim.** Calibrating the continuous-polarization model does NOT recover Marino Fig 4A's full trajectory. Across the 27-cell principled grid (polar_relax × polar_stim_k × hysteresis polar_decay_frac), with each cell scored on a 60-granuloma ensemble against a four-part target declared before the grid ran, 0 cells pass. Every cell flips the late ordering (disseminating R_GP above contained late) but NONE recovers the early association — in all 27 cells disseminating lesions carry a higher R_GP than contained ones early, and the crossover tick is always trivially early (2–5 of 60), never in the interior. The hysteresis knob does what it should — it recovers containment (e.g. at polar_relax=0.5, polar_stim_k=5.0 the contained count climbs 6 → 14 → 21 as polar_decay_frac drops 1.0 → 0.3 → 0.1) and lifts contained lesions' early R_GP magnitude — but it cannot flip the early ORDERING, because disseminating lesions' R_GP rises just as much. The train-selected best cell (polar_relax=0.3, polar_stim_k=0.5, polar_decay_frac=0.3) fails the early association identically on train (contained early 0.47 vs disseminating 1.45) and on held-out seeds (0.53 vs 1.50), so the negative is not an artifact of selection. The residual gap is STRUCTURAL, not parametric: the same load → TNF → drive coupling that produces the late over-inflammation makes failing (disseminating) lesions accumulate bacterial burden and read a high R_GP from the very start, so R_GP in this ABM is burden-coupled, whereas Marino's early association reflects the signaling PROGRAM (soon-to-be-contained lesions are the strong early responders). No parameter in the response-rate / stimulus-scale / hysteresis space can reverse that sign. Closing the gap needs a model redesign — R_GP decoupled from bacterial burden, with polarization and its resolution driven by the signaling state (a non-antigen resolution signal) — which is beyond parameter fitting. The calibration was run honestly: the grid was pre-registered and reported as it came out, with no tuning toward the figure.
+
+# ### Parameters
+#
+# | simulation | composite | steps | params |
+# | --- | --- | --- | --- |
+# | `granuloma_abm_continuous_calibrated` | `viva_gransim.composites.granuloma.granuloma_abm` | 0 | carrying_capacity=220.0, grid_size=30, interval=60.0, il10_feedback=True, caseation=True, load_driven_tnf=True, continuous_polarization=True, polar_relax=0.3, polar_stim_k=0.5, polar_decay_frac=0.3 |
+#
+# Declared parameter sets (`study.yaml` variants):
+#
+# - **calibration-grid** — `polar_relax=swept {0.2, 0.3, 0.5}`, `polar_stim_k=swept {0.5, 2.0, 5.0}`, `polar_decay_frac=swept {1.0, 0.3, 0.1} (1.0 = un-fit symmetric; <1 = hysteretic)`
+
+# ### The model & its parameters
+#
+# Each composite is a process-bigraph *document* — named processes wired by `inputs`/`outputs` ports over shared stores. Below, each composite shows what it does, then a **parameter cell** with its tunable knobs (the current default and what each one means). Edit any value, then re-run the **Run** section to rebuild and re-simulate with your changes.
+
+# **The model — `viva_gransim.composites.granuloma.granuloma_abm`**
+#
+# TB granuloma microcompartment lattice ABM (GranSim reproduction) — macrophage/T-cell/Mtb agents with M1/M2 polarization; the nfkb_activation knob tips containment vs dissemination (Marino Fig 7 mechanism).
+
+# === Parameters — edit any value, then re-run from the Run cell below ===
+# Each entry is the composite's current default; the comment explains it.
+ov_viva_gransim_composites_granuloma_granuloma_abm = {
+    'grid_size'              : 40,   # Lattice edge (compartments)
+    'seed'                   : 0,   # RNG seed
+    'nfkb_activation'        : 0.5,   # NF-κB activation 0..1; higher → more M1 → better containment
+    'oxygen'                 : 1.0,   # Tissue oxygen 1 normoxic..0 anoxic
+    'drug_kill'              : 0.0,   # Lumped antibiotic kill 0..1/tick
+    'init_resting'           : 50,   # Initial resting macrophages
+    'kill_prob_m1'           : 0.9,   # M1 per-tick Mtb kill probability
+    'interval'               : 60.0,   # Minutes advanced per composite tick
+    'tcell_arrival_tick'     : 30,   # Tick at which adaptive (CD4/Tgam) immunity begins recruiting; set beyond the run to model CD4 depletion
+    'ext_clearance'          : 0.0,   # Basal per-tick clearance of free extracellular Mtb (0 = off)
+    'carrying_capacity'      : 0.0,   # Per-compartment extracellular-Mtb carrying capacity (GranSim; Sershen 2016 K≈220). 0 = off (unbounded growth); >0 = logistic growth + excess dispersal, bounding the stochastic-escape tail.
+    'fixed_count_killing'    : False,   # GranSim fixed-count killing (Sershen 2016 Table 2: M1 kills ≤10, resting ≤2 bacteria/tick) instead of fractional. False = off (mass-action). True makes containment density-dependent on M1 count.
+    'il10_feedback'          : False,   # IL-10/STAT3 anti-inflammatory resolution arm (Marino 2015 Fig 4B): M2 macrophages secrete IL-10 that raises the anti-inflammatory drive and suppresses TNF. False = off. True couples R_GP to the local TNF/IL-10 balance so contained lesions resolve (Fig 4A crossover).
+    'caseation'              : False,   # Caseation/necrosis — the immunopathology cost of sustained inflammation (GranSim; Marino 2015). Sustained high TNF + bursting turns a compartment caseous (no killing → Mtb reservoir), making hyper-inflammation detrimental (the over-inflammation cost behind Fig 4A's late crossover). False = off.
+    'tnf_driven_nfkb'        : False,   # TNF->TNFR1->NF-kB autocrine/paracrine drive (Marino 2015): local TNF raises the effective NF-kB activation per compartment, so nfkb_activation is a baseline/floor rather than a fixed magnitude. False = off. True lets a sustained-TNF lesion self-sustain a high R_GP (the Fig 4A late branch).
+    'tnf_nfkb_k'             : 3.0,   # Half-saturation local TNF for the TNF->NF-kB response (reuses the model's high-TNF scale = caseation_tnf_threshold; neutral, not fit to a curve).
+    'load_driven_tnf'        : False,   # TNF output scales with a macrophage's intracellular bacterial burden (tnf_prod *= 1 + intra/ref). False = off (fixed tnf_secrete). True makes a failing high-load lesion inflame more, supplying the load->TNF link.
+    'tnf_load_ref'           : 10.0,   # Reference intracellular load for load-driven TNF (= chronic_threshold; neutral).
+    'reversible_polarization': False,   # Bidirectional macrophage plasticity: an already-polarized mac can flip M2<->M1 each tick on the current local drives (rate repol_prob). False = off (one-way commitment). True lets a lesion whose NF-kB rises repolarize M2->M1 and recover a high R_GP.
+    'repol_prob'             : 0.25,   # Per-tick repolarization rate for reversible_polarization (same scale as activate_prob).
+    'continuous_polarization': False,   # Continuous, history-dependent polarization state with stimulus-withdrawal resolution (a reduced analog of Marino's ODE macrophage), superseding the discrete gate-and-flip. Each mac's R_MP relaxes toward a TNF-gated target so a cleared lesion resolves toward rest while a sustained-TNF lesion stays polarized. False = off (discrete). The model-class step for the Fig 4A crossover.
+    'polar_relax'            : 0.3,   # Per-tick relaxation rate of the continuous polarization toward its target (memory ~1/relax ticks).
+    'polar_stim_k'           : 5.0,   # Antigen (bacterial-load) half-saturation of the continuous-polarization stimulus gate (= init_intra_mtb; neutral).
+    'polar_rest_band'        : 0.1,   # |R_MP-1| within this band counts as unpolarized/resting and is excluded from R_GP (continuous mode).
+    'polar_decay_frac'       : 1.0,   # Hysteresis: downward (resolving) relaxation rate = polar_relax * this. <1 makes polarization sticky (calibration knob); 1.0 is symmetric/un-fit.
+}
+
+# ### Run
+#
+# _Set `STEPS`, then run. Each composite is built live from its (edited) spec above and run; a composite whose module processes aren't implemented yet reports the error instead of crashing. Set `RERUN = False` to skip re-simulating._
+
+# === Study: continuous-polarization-calibration ===
+STUDY = 'continuous-polarization-calibration'
+STUDY_DIR = REPO / 'workspace/studies' / STUDY
+STUDY_YAML = str(STUDY_DIR / "study.yaml")
+RUNS_DB = str(STUDY_DIR / "runs.db")
+
+# This study has no *recorded* runs yet. RERUN builds its declared
+# composite(s) live and runs them; a composite whose module processes
+# are not implemented yet reports the error instead of crashing.
+STEPS_granuloma_abm_continuous_calibrated = 100
+INTERVAL_granuloma_abm_continuous_calibrated = 60.0
+
+if RERUN:
+    from process_bigraph import Composite
+    try:
+        with quiet():  # keep per-step stdout out of the notebook
+            _ov = ov_viva_gransim_composites_granuloma_granuloma_abm if 'ov_viva_gransim_composites_granuloma_granuloma_abm' in dir() else None  # edits from the panel cell, if any
+            spec_viva_gransim_composites_granuloma_granuloma_abm = materialize_composite('viva_gransim.composites.granuloma.granuloma_abm', _ov)
+            _comp = Composite({'state': spec_viva_gransim_composites_granuloma_granuloma_abm['state']}, core=core)
+            _comp.run(STEPS_granuloma_abm_continuous_calibrated)
+        print('ran', 'granuloma_abm_continuous_calibrated', f'(viva_gransim.composites.granuloma.granuloma_abm) for', STEPS_granuloma_abm_continuous_calibrated, 'steps')
+    except Exception as _e:
+        print(f"granuloma_abm_continuous_calibrated not runnable yet: {type(_e).__name__}: {_e}")
+else:
+    print("RERUN=False — not re-simulating.")
+
+# ### Acceptance criteria
+#
+# _Pre-registered checks (criteria/thresholds only — run the cells above to evaluate them)._
+#
+# | test | measures | passes if |
+# | --- | --- | --- |
+# | full-fig4a-shape-reachable-by-calibration | whether any cell passes the four-part target (early association + late flip + interior crossover + recovered containment), with the train-selected best cell holding on held-out seeds |  |
+
 # ## Open decisions
-# - GranSim-style **host-immunity lattice ABM** (100x100 grid, 20um microcompartments, macrophage states M0/M1/M2/M1M2 + T cells, chemotaxis). No catalog simulator reproduces GranSim; recommended path is to wrap the Kirschner-lab GranSim C++ engine as `viva-gransim` rather than approximate with viva-cpm/viva-artistoo (Potts != microcompartment agents).
+# - Redesign R_GP to be driven by the signaling state, not bacterial burden (a fuller reduced-ODE macrophage). The sixth study (continuous-polarization-calibration) closed the calibration question: a pre-registered 27-cell grid (polar_relax x polar_stim_k x a new hysteresis knob polar_decay_frac), held-out validated, reproduces NONE of the full Fig 4A trajectory (0/27 pass; the early association fails in every cell), because R_GP in the antigen-gated ABM is burden-coupled — the same load -> TNF -> drive mechanism that makes the late over-inflammation makes failing lesions read a high R_GP from the start, the opposite sign of Marino's early association. So the gap is structural, not a parameter. The open decision is whether to build the redesign: make macrophage polarization and its RESOLUTION track the cytokine-driven STAT1/NF-kB/STAT3 balance (a resolution signal that is NOT bacterial antigen), decoupling R_GP from load so that soon-to-be-contained strong-early-responder lesions carry the higher early R_GP — tested without tuning to the figure. This is a model-class redesign, beyond both the provided-mechanisms arc and fitting.

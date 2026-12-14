@@ -1,1 +1,1 @@
-{"repo": "https://github.com/vivarium-collective/viva-tb-multiscale", "commit": "3503bc3d19d0e358063696f55b6a9dd64752817f", "branch": "main", "workspace": "viva-tb-multiscale", "lockfile": "uv.lock@dd07802f540b", "results": {"runs": []}, "simulator_id": null}
+{"repo": "https://github.com/vivarium-collective/viva-tb-multiscale", "commit": "84da2ff5a50909684fab558531e15bd051a4bc7c", "branch": "main", "workspace": "viva-tb-multiscale", "lockfile": "uv.lock@4624cd4af77c", "results": {"runs": []}, "simulator_id": null}
