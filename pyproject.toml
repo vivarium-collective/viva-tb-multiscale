@@ -80,3 +80,7 @@ packages = ["viva_tb_multiscale"]
 
 [tool.uv.sources]
 vivarium-workbench = { git = "https://github.com/vivarium-collective/vivarium-workbench.git", branch = "main" }
+# viva-gransim (the GranSim-style granuloma lattice ABM reused by the macrophage-
+# polarization investigation) is not on PyPI, so resolve it from its public repo.
+# @main carries the continuous_polarization + hysteresis mechanisms the studies use.
+viva-gransim = { git = "https://github.com/vivarium-collective/viva-gransim.git", branch = "main" }
